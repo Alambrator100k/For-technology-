@@ -1448,7 +1448,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   }
 
   /* ---------- IN-APP VIEWER ---------- */
-  const viewerState = { lastFocus: null, id: null, timer: 0, seq: 0 };
+  const viewerState = { lastFocus: null, id: null, timer: 0, seq: 0, scrollY: 0 };
 
   function courseById(id) {
     return COURSES.filter(c => c.id === id)[0];
@@ -1486,6 +1486,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     const frame = $("#viewerFrame");
     viewerState.id = id;
     viewerState.lastFocus = document.activeElement;
+    viewerState.scrollY = window.scrollY || window.pageYOffset || 0;
     $("#viewerTitle").textContent = course.title;
     $("#viewerUrl").textContent = prettyUrl(course.url);
     $("#viewerExternal").href = course.url;
@@ -1518,6 +1519,10 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     blankFrame(frame);
     viewerState.id = null;
     viewerState.seq = 0;
+    /* the history walk that closes the viewer resets the page scroll; put the
+       reader back where he was standing */
+    const backTo = viewerState.scrollY;
+    setTimeout(() => { window.scrollTo(0, backTo); }, 90);
     if (viewerState.lastFocus && viewerState.lastFocus.focus) viewerState.lastFocus.focus();
   }
 
