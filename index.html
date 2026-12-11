@@ -602,6 +602,9 @@ img,svg{display:block;max-width:100%}
    15. IN-APP VIEWER
    ═══════════════════════════════════════════ */
 .viewer{position:fixed;inset:0;z-index:140;display:none;background:var(--c-bg)}
+/* the platform fills the screen on its own; going back is the phone's own back
+   button, so the viewer bar stays out of the way */
+.viewer .viewer-bar{display:none}
 .viewer.open{display:flex;flex-direction:column}
 .viewer-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--c-border);background:var(--c-surface);min-height:56px}
 .viewer-title{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1;padding-inline:4px}
