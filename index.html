@@ -318,22 +318,59 @@ img,svg{display:block;max-width:100%}
 @keyframes shimmer{100%{transform:translateX(-100%)}}
 
 /* ═══════════════════════════════════════════
-   7. FEATURES
+   7. FEATURES — rotating strip
    ═══════════════════════════════════════════ */
-.feature-grid{
-  display:grid;grid-template-columns:1fr;gap:16px;
+.feat-strip{position:relative}
+.feat-rail{
+  overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none;
+  overscroll-behavior-x:contain;
+  padding:4px 0 14px;cursor:grab;
 }
-@media (min-width:640px){.feature-grid{grid-template-columns:repeat(2,1fr);gap:20px}}
-@media (min-width:1024px){.feature-grid{grid-template-columns:repeat(3,1fr)}}
-
-.feature-card{
-  padding:24px;border-radius:var(--radius-lg);
+.feat-rail::-webkit-scrollbar{display:none}
+.feat-rail.dragging{cursor:grabbing;scroll-snap-type:none}
+.feat-rail:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:18px}
+.feat-track{display:flex;gap:16px;align-items:stretch}
+.feat-card{
+  position:relative;flex:0 0 calc((100% - 32px)/3.15);
+  scroll-snap-align:start;
+  display:flex;flex-direction:column;gap:10px;
+  padding:20px 20px 24px;min-height:188px;
+  border-radius:var(--radius-lg);
   background:var(--c-surface);border:1px solid var(--c-border);
-  box-shadow:var(--shadow-xs);
-  display:flex;flex-direction:column;gap:12px;
-  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+  box-shadow:var(--shadow-xs);overflow:hidden;
+  transition:transform .5s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease);
 }
-.feature-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.feat-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0,color-mix(in srgb,var(--accent) 8%,transparent),transparent 64%);
+  opacity:0;transition:opacity .55s var(--ease);
+}
+.feat-card.cur{border-color:color-mix(in srgb,var(--accent) 32%,var(--c-border));box-shadow:var(--shadow-sm);transform:translateY(-3px)}
+.feat-card.cur::after{opacity:1}
+.feat-num{
+  position:absolute;inset-block-end:-8px;inset-inline-start:14px;
+  font-size:54px;font-weight:700;line-height:1;letter-spacing:-.04em;direction:ltr;
+  color:color-mix(in srgb,var(--c-text) 6%,transparent);
+  pointer-events:none;user-select:none;
+}
+.feat-card h3{font-size:.97rem;font-weight:700;position:relative}
+.feat-card p{font-size:.85rem;color:var(--c-text-soft);line-height:1.72;flex:1;position:relative}
+.feat-card .feature-icon{width:38px;height:38px;border-radius:11px}
+.feat-bar{display:flex;align-items:center;gap:14px;margin-top:2px}
+.feat-prog{flex:1;height:3px;border-radius:999px;background:var(--c-border);overflow:hidden}
+.feat-prog i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.feat-prog.run i{animation:featProg var(--feat-dur,4800ms) linear forwards}
+@keyframes featProg{from{width:0}to{width:100%}}
+.feat-btns{display:flex;gap:8px}
+.feat-btns button{
+  width:36px;height:36px;display:grid;place-items:center;border-radius:10px;
+  border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text-soft);
+  transition:background-color .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease);
+}
+.feat-btns button:hover{background:var(--c-surface-2);color:var(--c-text);border-color:color-mix(in srgb,var(--accent) 30%,var(--c-border))}
+.feat-btns button:active{transform:scale(.94)}
 .feature-icon{
   width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
   background:color-mix(in srgb,var(--accent) 12%,var(--c-surface-2));
@@ -342,8 +379,15 @@ img,svg{display:block;max-width:100%}
 .feature-icon[data-color="success"]{background:color-mix(in srgb,var(--success) 12%,var(--c-surface-2));color:var(--success)}
 .feature-icon[data-color="warning"]{background:color-mix(in srgb,var(--warning) 12%,var(--c-surface-2));color:var(--warning)}
 .feature-icon[data-color="info"]{background:color-mix(in srgb,var(--info) 12%,var(--c-surface-2));color:var(--info)}
-.feature-card h3{font-size:1.02rem;font-weight:700}
-.feature-card p{font-size:.9rem;color:var(--c-text-soft);line-height:1.7}
+@media (max-width:1023px){.feat-card{flex-basis:calc((100% - 16px)/1.9)}}
+@media (max-width:639px){
+  .feat-rail{margin-inline:calc(-1 * clamp(16px,4vw,32px));padding-inline:clamp(16px,4vw,32px);scroll-padding-inline-start:clamp(16px,4vw,32px)}
+  .feat-card{flex-basis:min(78vw,300px);min-height:178px}
+}
+@media (prefers-reduced-motion:reduce){
+  .feat-rail{scroll-behavior:auto}
+  .feat-card{transition:none}
+}
 
 /* ═══════════════════════════════════════════
    8. DEVELOPER
@@ -573,7 +617,7 @@ img,svg{display:block;max-width:100%}
 .spinner{width:26px;height:26px;border-radius:50%;border:2px solid var(--c-border);border-top-color:var(--accent);animation:spin2 .8s linear infinite}
 @keyframes spin2{to{transform:rotate(360deg)}}
 .viewer-fallback{max-width:420px;display:flex;flex-direction:column;gap:14px;align-items:center}
-.viewer-fallback p{color:var(--c-text-soft);font-size:.88rem;line-height:1.7;margin:0} .viewer-bar{display:none!important}
+.viewer-fallback p{color:var(--c-text-soft);font-size:.88rem;line-height:1.7;margin:0}
 button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border:0;background:none}
 
 /* misc */
@@ -723,37 +767,54 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
           <p class="section-sub">أدوات صغيرة تصنع فرقًا كبيرًا في يومك الدراسي.</p>
         </div>
       </header>
-      <div class="feature-grid">
-        <article class="feature-card reveal">
-          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div>
-          <h3>حفظ تلقائي للتقدم</h3>
-          <p>نحتفظ باسمك، اختياراتك، وآخر المواد التي فتحتها — كل ذلك في متصفحك فقط.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-          <h3>تخصيص كامل للقراءة</h3>
-          <p>غيّر حجم الخط، نوعه، والوضع الليلي/النهاري بما يناسب عينيك.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" data-color="success"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <h3>تجربة سريعة وخفيفة</h3>
-          <p>بدون مكتبات ثقيلة، يعمل بسلاسة على الهاتف واللابتوب وحتى الاتصال البطيء.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" data-color="warning"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
-          <h3>محتوى منظّم</h3>
-          <p>كل مادة في منصتها الخاصة، مع وصول مباشر للشرح والاختبارات.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" data-color="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <h3>خصوصية مطلقة</h3>
-          <p>لا تسجيل دخول، لا حسابات، لا تتبع — بياناتك تبقى في متصفحك.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-          <h3>وصول فوري</h3>
-          <p>اختصر خطواتك مع بحث سريع واختصارات لوحة مفاتيح.</p>
-        </article>
+      <div class="feat-strip reveal" id="featStrip">
+        <div class="feat-rail" id="featRail" tabindex="0" role="region" aria-label="مزايا المنصة">
+          <div class="feat-track" id="featTrack">
+          <article class="feat-card">
+            <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div>
+            <h3>حفظ تلقائي للتقدم</h3>
+            <p>نحتفظ باسمك، اختياراتك، وآخر المواد التي فتحتها — كل ذلك في متصفحك فقط.</p>
+            <span class="feat-num" aria-hidden="true">01</span>
+          </article>
+          <article class="feat-card">
+            <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <h3>تخصيص كامل للقراءة</h3>
+            <p>غيّر حجم الخط، نوعه، والوضع الليلي/النهاري بما يناسب عينيك.</p>
+            <span class="feat-num" aria-hidden="true">02</span>
+          </article>
+          <article class="feat-card">
+            <div class="feature-icon" data-color="success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h3>تجربة سريعة وخفيفة</h3>
+            <p>بدون مكتبات ثقيلة، يعمل بسلاسة على الهاتف واللابتوب وحتى الاتصال البطيء.</p>
+            <span class="feat-num" aria-hidden="true">03</span>
+          </article>
+          <article class="feat-card">
+            <div class="feature-icon" data-color="warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+            <h3>محتوى منظّم</h3>
+            <p>كل مادة في منصتها الخاصة، مع وصول مباشر للشرح والاختبارات.</p>
+            <span class="feat-num" aria-hidden="true">04</span>
+          </article>
+          <article class="feat-card">
+            <div class="feature-icon" data-color="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h3>خصوصية مطلقة</h3>
+            <p>لا تسجيل دخول، لا حسابات، لا تتبع — بياناتك تبقى في متصفحك.</p>
+            <span class="feat-num" aria-hidden="true">05</span>
+          </article>
+          <article class="feat-card">
+            <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <h3>وصول فوري</h3>
+            <p>اختصر خطواتك مع بحث سريع واختصارات لوحة مفاتيح.</p>
+            <span class="feat-num" aria-hidden="true">06</span>
+          </article>
+          </div>
+        </div>
+        <div class="feat-bar">
+          <div class="feat-prog" id="featProg" aria-hidden="true"><i></i></div>
+          <div class="feat-btns">
+            <button type="button" id="featPrev" aria-label="السابق" title="السابق"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button type="button" id="featNext" aria-label="التالي" title="التالي"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1430,7 +1491,10 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    try { history.pushState({ viewer: id }, "", "#" + id); } catch (e) { /* hash may be blocked */ }
+    try {
+      if (history.state && history.state.viewer) history.replaceState({ viewer: id }, "", "#" + id);
+      else history.pushState({ viewer: id }, "", "#" + id);
+    } catch (e) { /* hash may be blocked */ }
     const closeBtn = $("#viewerClose");
     if (closeBtn) closeBtn.focus();
     clearTimeout(viewerState.timer);
@@ -1447,9 +1511,49 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     panel.classList.remove("open");
     panel.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    if (frame) frame.src = "about:blank";
+    blankFrame(frame);
     viewerState.id = null;
     if (viewerState.lastFocus && viewerState.lastFocus.focus) viewerState.lastFocus.focus();
+  }
+
+  function blankFrame(frame) {
+    if (!frame) return;
+    try { frame.contentWindow.location.replace("about:blank"); }
+    catch (e) { frame.src = "about:blank"; }
+  }
+
+  /* Every page the platform opened inside the viewer used to add its own entry to the
+     browser history, so the first back press only walked the frame back and the page
+     looked frozen. In-platform links now replace the current entry instead of pushing a
+     new one, so one back press always leaves the viewer. */
+  function guardViewerFrame() {
+    const frame = $("#viewerFrame");
+    if (!frame) return;
+    let win = null, doc = null;
+    try { win = frame.contentWindow; doc = frame.contentDocument; } catch (e) { return; }
+    if (!win || !doc || !doc.documentElement || doc.__viewerGuarded) return;
+    doc.__viewerGuarded = true;
+    try {
+      const h = win.history;
+      if (h && !h.__viewerGuarded) {
+        h.__viewerGuarded = true;
+        const replaceState = h.replaceState.bind(h);
+        h.pushState = function (state, title, url) { return replaceState(state, title, url); };
+      }
+    } catch (e) { /* ignore */ }
+    doc.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      const raw = a.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#") return;
+      if (/^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      const target = (a.getAttribute("target") || "").toLowerCase();
+      if (target && target !== "_self") return;
+      if (a.hasAttribute("download")) return;
+      e.preventDefault();
+      try { win.location.replace(a.href); } catch (err) { win.location.href = a.href; }
+    }, true);
   }
 
   function requestCloseViewer() {
@@ -1464,6 +1568,103 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     setViewerLoading('<div class="spinner"></div><span>جارٍ تحميل المنصة…</span>');
     frame.src = "about:blank";
     setTimeout(() => { frame.src = course.url; }, 80);
+  }
+
+  /* ---------- FEATURES STRIP ---------- */
+  function initFeatureStrip() {
+    const rail = $("#featRail");
+    const track = $("#featTrack");
+    const prog = $("#featProg");
+    if (!rail || !track || !prog) return;
+    const cards = Array.prototype.slice.call(track.children);
+    if (cards.length < 2) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isRTL = window.getComputedStyle(rail).direction === "rtl";
+    const DUR = 4800;
+    let timer = 0, frame = 0, current = -1, visible = false, held = false;
+
+    function nearest() {
+      const box = rail.getBoundingClientRect();
+      const edge = isRTL ? box.right : box.left;
+      let best = 0, bestDist = Infinity;
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        const d = Math.abs((isRTL ? r.right : r.left) - edge);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      return best;
+    }
+
+    function go(index) {
+      if (!cards.length) return;
+      const n = (index + cards.length) % cards.length;
+      cards[n].scrollIntoView({
+        behavior: reduce.matches ? "auto" : "smooth",
+        inline: "start",
+        block: "nearest"
+      });
+    }
+
+    function mark() {
+      const i = nearest();
+      if (i === current) return;
+      if (current >= 0 && cards[current]) cards[current].classList.remove("cur");
+      cards[i].classList.add("cur");
+      current = i;
+    }
+
+    function stop() {
+      clearTimeout(timer);
+      timer = 0;
+      prog.classList.remove("run");
+    }
+
+    function schedule() {
+      stop();
+      if (reduce.matches || !visible || held || document.hidden || cards.length < 2) return;
+      prog.style.setProperty("--feat-dur", DUR + "ms");
+      void prog.offsetWidth;
+      prog.classList.add("run");
+      timer = setTimeout(() => { go(nearest() + 1); schedule(); }, DUR);
+    }
+
+    const hold = (on) => { held = on; schedule(); };
+
+    rail.addEventListener("scroll", () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; mark(); });
+    }, { passive: true });
+
+    rail.addEventListener("pointerdown", () => hold(true));
+    rail.addEventListener("pointerup", () => hold(false));
+    rail.addEventListener("pointercancel", () => hold(false));
+    rail.addEventListener("pointerleave", () => { if (held) hold(false); });
+    rail.addEventListener("focusin", () => hold(true));
+    rail.addEventListener("focusout", () => hold(false));
+    rail.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(nearest() + 1); schedule(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(nearest() - 1); schedule(); }
+    });
+
+    const prev = $("#featPrev"), next = $("#featNext");
+    if (prev) prev.addEventListener("click", () => { go(nearest() - 1); schedule(); });
+    if (next) next.addEventListener("click", () => { go(nearest() + 1); schedule(); });
+
+    document.addEventListener("visibilitychange", () => schedule());
+    window.addEventListener("resize", () => { current = -1; mark(); }, { passive: true });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+        schedule();
+      }, { threshold: 0.25 }).observe(rail);
+    } else {
+      visible = true;
+    }
+
+    mark();
+    schedule();
   }
 
   /* ---------- INIT ---------- */
@@ -1482,6 +1683,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 
     // render
     renderCourses();
+    initFeatureStrip();
     observeReveal();
     animateCounters();
 
@@ -1605,7 +1807,10 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     const vReload = $("#viewerReload");
     if (vReload) vReload.addEventListener("click", reloadViewer);
     const vFrame = $("#viewerFrame");
-    if (vFrame) vFrame.addEventListener("load", hideViewerLoading);
+    if (vFrame) {
+      vFrame.addEventListener("load", hideViewerLoading);
+      vFrame.addEventListener("load", guardViewerFrame);
+    }
     window.addEventListener("popstate", () => {
       if ($("#viewer").classList.contains("open")) closeViewer();
     });
