@@ -1490,7 +1490,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     $("#viewerUrl").textContent = prettyUrl(course.url);
     $("#viewerExternal").href = course.url;
     setViewerLoading('<div class="spinner"></div><span>جارٍ تحميل المنصة…</span>');
-    frame.src = course.url;
+    loadFrame(frame, course.url);
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -1517,6 +1517,12 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     blankFrame(frame);
     viewerState.id = null;
     if (viewerState.lastFocus && viewerState.lastFocus.focus) viewerState.lastFocus.focus();
+  }
+
+  function loadFrame(frame, url) {
+    if (!frame) return;
+    try { frame.contentWindow.location.replace(url); }
+    catch (e) { frame.src = url; }
   }
 
   function blankFrame(frame) {
@@ -1549,7 +1555,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
       const raw = a.getAttribute("href") || "";
-      if (!raw || raw.charAt(0) === "#") return;
+      if (!raw) return;
       if (/^(mailto:|tel:|javascript:)/i.test(raw)) return;
       const target = (a.getAttribute("target") || "").toLowerCase();
       if (target && target !== "_self") return;
@@ -1569,8 +1575,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     if (!course) return;
     const frame = $("#viewerFrame");
     setViewerLoading('<div class="spinner"></div><span>جارٍ تحميل المنصة…</span>');
-    frame.src = "about:blank";
-    setTimeout(() => { frame.src = course.url; }, 80);
+    blankFrame(frame);
+    setTimeout(() => { loadFrame(frame, course.url); }, 80);
   }
 
   /* ---------- FEATURES STRIP ---------- */
