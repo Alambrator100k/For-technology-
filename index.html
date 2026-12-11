@@ -1448,7 +1448,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   }
 
   /* ---------- IN-APP VIEWER ---------- */
-  const viewerState = { lastFocus: null, id: null, timer: 0 };
+  const viewerState = { lastFocus: null, id: null, timer: 0, seq: 0 };
 
   function courseById(id) {
     return COURSES.filter(c => c.id === id)[0];
@@ -1495,8 +1495,9 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     panel.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     try {
-      if (history.state && history.state.viewer) history.replaceState({ viewer: id }, "", "#" + id);
-      else history.pushState({ viewer: id }, "", "#" + id);
+      viewerState.seq = 0;
+      if (history.state && history.state.viewer) history.replaceState({ viewer: id, n: 0 }, "", "#" + id);
+      else history.pushState({ viewer: id, n: 0 }, "", "#" + id);
     } catch (e) { /* hash may be blocked */ }
     const closeBtn = $("#viewerClose");
     if (closeBtn) closeBtn.focus();
@@ -1516,7 +1517,20 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     document.body.style.overflow = "";
     blankFrame(frame);
     viewerState.id = null;
+    viewerState.seq = 0;
     if (viewerState.lastFocus && viewerState.lastFocus.focus) viewerState.lastFocus.focus();
+  }
+
+  /* The platform moves through its own pages (and its own hash routes) inside the
+     frame, which adds entries the page cannot see. Re-tagging the entry after each
+     move makes the very next back press a state change here, so one press always
+     leaves the viewer. */
+  function markViewerEntry() {
+    if (!viewerState.id) return;
+    try {
+      viewerState.seq += 1;
+      history.replaceState({ viewer: viewerState.id, n: viewerState.seq }, "", "#" + viewerState.id);
+    } catch (e) { /* ignore */ }
   }
 
   function loadFrame(frame, url) {
@@ -1548,6 +1562,12 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         h.__viewerGuarded = true;
         const replaceState = h.replaceState.bind(h);
         h.pushState = function (state, title, url) { return replaceState(state, title, url); };
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (!win.__viewerMarked) {
+        win.__viewerMarked = true;
+        win.addEventListener("hashchange", markViewerEntry);
       }
     } catch (e) { /* ignore */ }
     doc.addEventListener("click", (e) => {
@@ -1820,8 +1840,17 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       vFrame.addEventListener("load", hideViewerLoading);
       vFrame.addEventListener("load", guardViewerFrame);
     }
+    let unwinding = 0;
     window.addEventListener("popstate", () => {
       if ($("#viewer").classList.contains("open")) closeViewer();
+      /* entries the platform left behind all carry the viewer tag: walk them
+         back out so the next press behaves like a normal page */
+      if (history.state && history.state.viewer && unwinding < 12) {
+        unwinding += 1;
+        history.back();
+      } else {
+        unwinding = 0;
+      }
     });
 
     // page ready marker
