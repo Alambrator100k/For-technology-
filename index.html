@@ -1963,7 +1963,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     scored.sort(function(a, b){ return b.score - a.score; });
     return scored.slice(0, 2);
   }
-  var STARTERS = ["إزاي أذاكر مادة السلامة؟","فين فيديوهات الميكنة الزراعية؟","إزاي أستخدم «اختبر نفسك»؟","أتواصل مع أيمن إزاي؟"];
+  var SUBJECTS = [["الميكنة الزراعية", "https://alambrator100k.github.io/Mechanization/", "https://www.youtube.com/playlist?list=PLMxk9XCGJ2qk"], ["الورش", "https://alambrator100k.github.io/Workshops/", "https://www.youtube.com/playlist?list=PLcPrU2si8VBw"], ["علم الاجتماع الصناعي", "https://alambrator100k.github.io/Sociology/", ""], ["اللغة الإنجليزية", "https://alambrator100k.github.io/En-technology/", "https://www.youtube.com/playlist?list=PLaMGJCyjMYb0"], ["الرياضيات", "https://alambrator100k.github.io/-MATH-MASTER/", "https://www.youtube.com/playlist?list=PLYvBQARQqTs0xz4oojhdpYwoPEhmJujmM"], ["تكنولوجيا المعلومات", "https://alambrator100k.github.io/IT/", "https://www.youtube.com/playlist?list=PLS6kZMgcKUIA"], ["الري والصرف", "https://alambrator100k.github.io/Irrigation-drainage-/", "https://www.youtube.com/playlist?list=PLWW_Fif2Oh7o"], ["السلامة والصحة المهنية", "https://alambrator100k.github.io/Safety/", ""], ["الرسم الهندسي", "", "https://www.youtube.com/playlist?list=PLes8gf3UJmg8"]];
+  var STARTERS = ["إيه المواد الموجودة؟","لينك مادة السلامة","فيديوهات الورش","إزاي أذاكر على المنصة؟","أتواصل مع أيمن إزاي؟"];
 
   var fab = document.getElementById("aiFab"), panel = document.getElementById("aiPanel"),
       body = document.getElementById("aiBody"), text = document.getElementById("aiText"),
@@ -2170,15 +2171,110 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     }
     requestAnimationFrame(tick);
   }
+
+  /* ---- إجابات جاهزة من الكود: أشهر الأسئلة بترد فورًا من غير أي موديل ---- */
+  var ALIASES = {
+    "الميكنة الزراعية": ["الميكنة", "ميكنة", "mechanization", "الميكنه"],
+    "الورش": ["الورش", "ورش", "workshops", "workshop"],
+    "علم الاجتماع الصناعي": ["علم الاجتماع", "الاجتماع", "sociology", "سوسيولوجي"],
+    "اللغة الإنجليزية": ["انجليزي", "إنجليزي", "الانجليزي", "english", "الإنجليزي", "انجلش"],
+    "الرياضيات": ["رياضيات", "الرياضه", "الرياضة", "math", "ماث"],
+    "تكنولوجيا المعلومات": ["تكنولوجيا المعلومات", "it", "آي تي", "المعلومات"],
+    "الري والصرف": ["الري", "ري وصرف", "الصرف", "irrigation"],
+    "السلامة والصحة المهنية": ["السلامة", "سلامة", "safety", "الصحة المهنية"],
+    "الرسم الهندسي": ["الرسم الهندسي", "رسم هندسي", "الرسم", "drawing"]
+  };
+  function findSubject(qn){
+    var best = null, bestLen = 0;
+    SUBJECTS.forEach(function(sub){
+      var names = [sub[0]].concat(ALIASES[sub[0]] || []);
+      names.forEach(function(nm){
+        var n = normAr(nm);
+        if (n.length >= 3 && qn.indexOf(n) !== -1 && n.length > bestLen) { best = sub; bestLen = n.length; }
+      });
+    });
+    return best;
+  }
+  function linkLine(url){ return url; }
+  function cannedAnswer(q){
+    var qn = normAr(q).replace(/[\u060C\u061B\u061F\u066A-\u066D?!.,:;()\[\]"'«»\-]/g, " ").replace(/\s+/g, " ").trim();
+    var wantsLink = /(لينك|رابط|موقع|فين|شرح|ازاي اذاكر|عايز اذاكر|مذاكره|ذاكر)/.test(qn);
+    var wantsVideo = /(فيديو|فيديوهات|يوتيوب|youtube|قناه|قائمة تشغيل|بلاي ليست|playlist)/.test(qn);
+    var wantsContact = /(تواصل|اتواصل|كلم|رقم|واتساب|whatsapp|تليجرام|ايميل|جيت هاب|github)/.test(qn);
+    var wantsHow = /(ازاي استخدم|ازاي اذاكر|استخدام المنصه|اختبر نفسك|وضع الاختبار|اعرض الحل|ازاي ابدا|ابدأ الدراسه)/.test(qn);
+    var wantsWho = /(مين ايمن|ايمن مين|مين صاحب|صاحب المنصه|مين عمل)/.test(qn);
+    var wantsSubjects = /(المواد|كل المواد|ايه المواد|عندكم ايه|المود|subjects)/.test(qn);
+
+    if (wantsContact) {
+      return "تقدر تتواصل مع أيمن من أي من دول:\n" +
+        "- الموقع الشخصي (فيه كل وسائل التواصل): https://alambrator100k.github.io/Ayman-Abu-Zeid/\n" +
+        "- واتساب مباشرة: https://wa.me/201080482163\n" +
+        "- جيت هاب: https://github.com/Alambrator100k";
+    }
+    var sub = findSubject(qn);
+    if (sub && wantsVideo) {
+      var vids = VIDEOS.filter(function(v){
+        var tn = normAr(v[1]);
+        var names = [sub[0]].concat(ALIASES[sub[0]] || []);
+        return names.some(function(nm){ var n = normAr(nm); return n.length >= 3 && tn.indexOf(n) !== -1; });
+      }).slice(0, 4);
+      var out = "فيديوهات " + sub[0] + ":";
+      if (sub[2]) out += "\nقائمة التشغيل: " + sub[2];
+      vids.forEach(function(v){ out += "\n- " + v[1] + ": https://www.youtube.com/watch?v=" + v[0]; });
+      if (!sub[2] && !vids.length) out = "مفيش فيديوهات لمادة " + sub[0] + " على القناة لحد دلوقتي. الشرح كامل على موقع المادة" + (sub[1] ? ": " + sub[1] : ".");
+      return out;
+    }
+    if (sub && wantsLink) {
+      var a = "مادة " + sub[0] + ":";
+      if (sub[1]) a += "\nالموقع: " + sub[1];
+      if (sub[2]) a += "\nقائمة الفيديوهات: " + sub[2];
+      if (!sub[2]) a += "\nمفيش قائمة فيديوهات للمادة دي على القناة.";
+      return a;
+    }
+    if (wantsHow) {
+      return "إزاي تذاكر على المنصة:\n" +
+        "1. افتح كارت المادة من الصفحة الرئيسية.\n" +
+        "2. جوه موقع المادة فيه الشرح مقسّم أقسام، والقائمة الجانبية بتوديك لأي قسم.\n" +
+        "3. في آخر كل قسم فيه أسئلة: اختار إجابة وهتعرف صح ولا غلط على طول مع السبب.\n" +
+        "4. عايز تمتحن نفسك؟ اضغط «التبديل لوضع الاختبار» — الحلول بتختفي، وبعد «صحّح الإجابات» بتطلع الدرجة والأجزاء اللي تراجعها.\n" +
+        "5. المواقع بتشتغل أوفلاين بعد أول زيارة، وفيه وضع ليلي ووضع قراءة من الإعدادات.";
+    }
+    if (wantsWho) {
+      return "أيمن أبوزيد (ALAMBRATOR) — طالب في كلية تكنولوجيا الصناعة والطاقة ببرج العرب، وهو اللي عمل المنصة دي ومواقع المواد كلها وبيشرحها على قناة «طالب تكنولوجيا».\n" +
+        "تعرفه أكتر من هنا: https://alambrator100k.github.io/Ayman-Abu-Zeid/";
+    }
+    if (wantsSubjects) {
+      return "المواد الموجودة على المنصة:\n" + SUBJECTS.map(function(sub){
+        return "- " + sub[0] + (sub[1] ? ": " + sub[1] : " (فيديوهات بس)");
+      }).join("\n");
+    }
+    var mv = matchVideos(q);
+    if (mv.length) {
+      return "الفيديوهات اللي تخص سؤالك:\n" + mv.map(function(v){
+        return "- " + v.title + ": https://www.youtube.com/watch?v=" + v.id;
+      }).join("\n") + "\nلو مش ده اللي تقصده، اكتب السؤال بتفصيل أكتر.";
+    }
+    return null;
+  }
   function ask(q){
     if (busy) return;
     var question = String(q || text.value || "").trim();
     if (!question) return;
-    busy = true; send.disabled = true;
     text.value = ""; text.style.height = "40px";
+    var quick = cannedAnswer(question);
     bubble(esc(question), "me");
     history.push({role:"user", content: question});
     var t0 = performance.now();
+    if (quick) {
+      var qel = bubble("", "bot");
+      reveal(qel, quick);
+      history.push({role:"assistant", content: quick});
+      panel.dataset.lastMs = Math.round(performance.now() - t0);
+      panel.dataset.canned = "1";
+      send.disabled = false;
+      return;
+    }
+    busy = true; send.disabled = true;
     showDots();
     answer(question).then(function(reply){
       hideDots();
