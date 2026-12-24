@@ -1942,7 +1942,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 (function(){
   "use strict";
   var BASE = "https://aql-proxy.alambrator.workers.dev";
-  var PREF = ["gemini/gemini-3.5-flash-lite","cf/@cf/openai/gpt-oss-120b","groq/openai/gpt-oss-120b","cohere/command-a-03-2025","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/qwen/qwen3.8-27b","gemini/gemini-3.8-flash","cf/@cf/openai/gpt-oss-20b","groq/openai/gpt-oss-20b","cf/@cf/meta/llama-4-scout-17b-16e-instruct"];
+  var PREF = ["groq/openai/gpt-oss-120b","cf/@cf/openai/gpt-oss-120b","gemini/gemini-3.5-flash-lite","cohere/command-a-03-2025","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/qwen/qwen3.8-27b","gemini/gemini-3.8-flash","cf/@cf/openai/gpt-oss-20b","groq/openai/gpt-oss-20b","cf/@cf/meta/llama-4-scout-17b-16e-instruct"];
   var KB = [
     "أنت «مساعد منصة برج العرب» — المساعد الذكي جوه منصة كلية تكنولوجيا الصناعة والطاقة ببرج العرب (https://alambrator100k.github.io/For-technology-/).",
     "بتتكلم بالمصري، بأسلوب ودود ومختصر جدًا، وكل خطوة في سطر لوحدها. بتساعد الطالب في حاجتين: إزاي يستخدم أي مادة على المنصة، وفين فيديوهات الشرح.",
@@ -1991,7 +1991,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       send = document.getElementById("aiSend"), closeBtn = document.getElementById("aiClose");
   if(!fab || !panel || !body || !text || !send) return;
 
-  var history = [], chain = PREF.slice(), chainLoaded = false, busy = false, dots = null;
+  var history = [], chain = PREF.slice(), chainLoaded = false, busy = false, dots = null, preProof = null;
 
   function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function fmt(t){
@@ -2027,6 +2027,14 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     dots.innerHTML = "<i></i><i></i><i></i>";
     body.appendChild(dots);
     body.scrollTop = body.scrollHeight;
+    setTimeout(function(){
+      if (dots && dots.parentNode) {
+        var hint = document.createElement("span");
+        hint.textContent = " لسه بيجمع الرد...";
+        hint.style.cssText = "font-size:.72rem;color:#7A8599;align-self:center";
+        dots.appendChild(hint);
+      }
+    }, 2200);
   }
   function hideDots(){ if(dots){ dots.remove(); dots = null; } }
 
@@ -2101,15 +2109,17 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       chain = first.concat(rest);
     }).catch(function(){});
   }
-  function askModel(model, messages){
-    return proof().then(function(p){
+  function askModel(model, messages, retried){
+    var pr = preProof ? preProof.then(function(v){ preProof = null; return v; }) : proof();
+    return pr.catch(function(){ return proof(); }).then(function(p){
       return fetch(BASE + "/v1/chat/completions", {
         method: "POST",
         headers: {"Content-Type": "application/json", "X-Aql-Proof": p},
-        body: JSON.stringify({model: model, stream: false, max_tokens: 700, messages: messages}),
+        body: JSON.stringify({model: model, stream: false, max_tokens: 600, messages: messages}),
         signal: AbortSignal.timeout(20000)
       });
     }).then(function(r){
+      if (r.status === 403 && !retried) return askModel(model, messages, true);
       if (!r.ok) throw new Error("http-" + r.status);
       return r.json();
     }).then(function(j){
@@ -2170,6 +2180,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     var open = panel.classList.toggle("open");
     fab.setAttribute("aria-expanded", open ? "true" : "false");
     if (open && !body.children.length) { bubble("أهلًا، أنا مساعد المنصة. اسألني عن أي مادة، فيديوهاتها، أو إزاي تذاكر منها.", "bot"); chips(); }
+    if (open) { loadChain(); preProof = proof().catch(function(){ return null; }); }
     if (open) setTimeout(function(){ text.focus(); }, 120);
   });
   closeBtn.addEventListener("click", function(){ panel.classList.remove("open"); fab.focus(); });
