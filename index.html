@@ -2169,7 +2169,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   fab.addEventListener("click", function(){
     var open = panel.classList.toggle("open");
     fab.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open && !body.children.length) { bubble("أهلًا 👋 أنا مساعد المنصة. اسألني عن أي مادة، فيديوهاتها، أو إزاي تذاكر منها.", "bot"); chips(); }
+    if (open && !body.children.length) { bubble("أهلًا، أنا مساعد المنصة. اسألني عن أي مادة، فيديوهاتها، أو إزاي تذاكر منها.", "bot"); chips(); }
     if (open) setTimeout(function(){ text.focus(); }, 120);
   });
   closeBtn.addEventListener("click", function(){ panel.classList.remove("open"); fab.focus(); });
