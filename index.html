@@ -1885,6 +1885,307 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 })();
 </script>
 <!-- alambrator-footer --><div style="text-align:center;padding:14px 10px;margin:0;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#9ca3af;background:transparent;clear:both"><a href="https://alambrator100k.github.io/" style="color:#ef4444;text-decoration:none;letter-spacing:2px;font-weight:700" target="_self" rel="noopener">&#128081; ALAMBRATOR</a></div>
+<!-- alambrator-assistant -->
+<style>
+#aiFab{position:fixed;inset-inline-start:14px;bottom:16px;z-index:9000;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;background:linear-gradient(140deg,var(--accent,#0F766E),var(--accent-2,#14B8A6));color:#fff;box-shadow:0 10px 26px -8px rgba(15,118,110,.6);transition:transform .18s ease,box-shadow .18s ease}
+#aiFab:hover{transform:translateY(-2px)}
+#aiFab svg{width:26px;height:26px}
+#aiPanel{position:fixed;inset-inline-start:12px;bottom:80px;z-index:9001;width:min(392px,calc(100vw - 24px));height:min(566px,calc(100dvh - 120px));display:none;flex-direction:column;background:var(--c-surface,#fff);border:1px solid var(--c-border,#E3E7EF);border-radius:var(--radius-lg,22px);box-shadow:0 24px 60px -18px rgba(15,23,42,.34);overflow:hidden;font-family:var(--font-body,system-ui)}
+#aiPanel.open{display:flex}
+.ai-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(140deg,var(--accent,#0F766E),var(--accent-2,#14B8A6));color:#fff;flex:0 0 auto}
+.ai-head .t{font-weight:700;font-size:.95rem;line-height:1.2}
+.ai-head .s{font-size:.72rem;opacity:.85}
+.ai-head button{margin-inline-start:auto;background:rgba(255,255,255,.16);border:none;color:#fff;width:30px;height:30px;border-radius:9px;cursor:pointer;display:grid;place-items:center}
+.ai-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--c-bg,#F7F8FB)}
+.ai-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.875rem;line-height:1.72;white-space:normal;word-break:break-word}
+.ai-msg.bot{align-self:flex-start;background:var(--c-surface,#fff);border:1px solid var(--c-border,#E3E7EF);color:var(--c-text,#0E1729);border-start-start-radius:5px}
+.ai-msg.me{align-self:flex-end;background:var(--accent,#0F766E);color:#fff;border-start-end-radius:5px}
+.ai-msg a{color:var(--info,#1D4ED8);word-break:break-all}
+.ai-msg.me a{color:#fff;text-decoration:underline}
+.ai-dots{align-self:flex-start;display:flex;gap:5px;padding:11px 14px;background:var(--c-surface,#fff);border:1px solid var(--c-border,#E3E7EF);border-radius:14px;border-start-start-radius:5px}
+.ai-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent,#0F766E);opacity:.35;animation:aiDot 1s infinite ease-in-out}
+.ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.ai-dots i{animation:none;opacity:.6}}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 2px}
+.ai-chip{font:inherit;font-size:.78rem;padding:7px 11px;border-radius:999px;border:1px solid var(--c-border,#E3E7EF);background:var(--c-surface,#fff);color:var(--c-text-soft,#4A5568);cursor:pointer}
+.ai-chip:hover{border-color:var(--accent,#0F766E);color:var(--accent,#0F766E)}
+.ai-foot{flex:0 0 auto;display:flex;gap:8px;padding:10px;border-top:1px solid var(--c-border,#E3E7EF);background:var(--c-surface,#fff)}
+#aiText{flex:1 1 auto;resize:none;min-height:40px;max-height:96px;padding:9px 11px;border-radius:12px;border:1px solid var(--c-border,#E3E7EF);font:inherit;font-size:.86rem;background:var(--c-bg,#F7F8FB);color:var(--c-text,#0E1729)}
+#aiText:focus{outline:2px solid color-mix(in srgb,var(--accent,#0F766E) 35%,transparent);outline-offset:1px}
+#aiSend{flex:0 0 auto;width:44px;border:none;border-radius:12px;background:var(--accent,#0F766E);color:#fff;cursor:pointer;display:grid;place-items:center}
+#aiSend[disabled]{opacity:.5;cursor:default}
+#aiSend svg{width:19px;height:19px}
+</style>
+<button id="aiFab" type="button" aria-label="مساعد المنصة" title="مساعد المنصة">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</button>
+<div id="aiPanel" role="dialog" aria-label="مساعد المنصة" aria-modal="false">
+  <div class="ai-head">
+    <div>
+      <div class="t">مساعد المنصة</div>
+      <div class="s">اسأل عن أي مادة أو فيديو أو تواصل</div>
+    </div>
+    <button id="aiClose" type="button" aria-label="إغلاق المساعد">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="ai-body" id="aiBody"></div>
+  <div class="ai-foot">
+    <textarea id="aiText" rows="1" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"></textarea>
+    <button id="aiSend" type="button" aria-label="إرسال">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var BASE = "https://aql-proxy.alambrator.workers.dev";
+  var PREF = ["gemini/gemini-3.5-flash-lite","cf/@cf/openai/gpt-oss-120b","groq/openai/gpt-oss-120b","cohere/command-a-03-2025","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/qwen/qwen3.8-27b","gemini/gemini-3.8-flash","cf/@cf/openai/gpt-oss-20b","groq/openai/gpt-oss-20b","cf/@cf/meta/llama-4-scout-17b-16e-instruct"];
+  var KB = [
+    "أنت «مساعد منصة برج العرب» — المساعد الذكي جوه منصة كلية تكنولوجيا الصناعة والطاقة ببرج العرب (https://alambrator100k.github.io/For-technology-/).",
+    "بتتكلم بالمصري، بأسلوب ودود ومختصر جدًا، وكل خطوة في سطر لوحدها. بتساعد الطالب في حاجتين: إزاي يستخدم أي مادة على المنصة، وفين فيديوهات الشرح.",
+    "",
+    "## المواد على المنصة (كل مادة ليها موقعها)",
+    "- الميكنة الزراعية: https://alambrator100k.github.io/Mechanization/",
+    "- الورش: https://alambrator100k.github.io/Workshops/",
+    "- علم الاجتماع الصناعي: https://alambrator100k.github.io/Sociology/",
+    "- اللغة الإنجليزية: https://alambrator100k.github.io/En-technology/",
+    "- الرياضيات: https://alambrator100k.github.io/-MATH-MASTER/",
+    "- تكنولوجيا المعلومات: https://alambrator100k.github.io/IT/",
+    "- الري والصرف: https://alambrator100k.github.io/Irrigation-drainage-/",
+    "- السلامة والصحة المهنية: https://alambrator100k.github.io/Safety/",
+    "",
+    "## إزاي تستخدم أي مادة (الخطوات اللي تقولها للطالب)",
+    "1. افتح كارت المادة من الصفحة الرئيسية للمنصة.",
+    "2. جوه الموقع هتلاقي الشرح مقسّم أقسام، والقائمة الجانبية بتوديك لأي قسم بضغطة.",
+    "3. في آخر كل قسم فيه أسئلة: الحل مخفي ورا زر «اعرض الحل» عشان تحل بنفسك الأول.",
+    "4. فيه زر «اختبر نفسك»: بيخفي كل الحلول، بتختار إجاباتك، وبعد «صحّح الإجابات» بتطلع الدرجة والأجزاء اللي تراجعها.",
+    "5. المواقع بتشتغل أوفلاين بعد أول زيارة، وفيه وضع ليلي ووضع قراءة من الإعدادات.",
+    "",
+    "## الفيديوهات",
+    "قناة «طالب تكنولوجيا» فيها شرح كل مادة، وقائمة تشغيل لكل مادة:",
+    "- القناة: https://www.youtube.com/@aa_a_a_1",
+    "- كل قوائم التشغيل: https://www.youtube.com/@aa_a_a_1/playlists",
+    "- تدور على مادة معينة جوه القناة: https://www.youtube.com/@aa_a_a_1/search?query=اسم-المادة",
+    "لما حد يسأل عن فيديوهات مادة، إدّيه لينك قوائم التشغيل + اللينك اللي يدوّر بيه على اسم المادة، وقوله إن القوائم متقسّمة مادة مادة.",
+    "",
+    "## التواصل مع أيمن",
+    "- الموقع الشخصي (فيه كل وسائل التواصل): https://alambrator100k.github.io/Ayman-Abu-Zeid/",
+    "- واتساب: https://wa.me/201080482163",
+    "- جيت هاب: https://github.com/Alambrator100k",
+    "لو حد عايز يتواصل، وجّهه للموقع الشخصي أو واتساب.",
+    "",
+    "## قواعد",
+    "1) رد بالمصري، قصير وواضح، خطوة في كل سطر.",
+    "2) استخدم المعلومات اللي فوق بس. لو مش متأكد قول كده وقترح يتواصل مع أيمن.",
+    "3) اكتب اللينكات كاملة عشان تتفتح بالضغط.",
+    "4) متذكرش أسماء موديلات أو تفاصيل تقنية عن طريقة شغل المساعد.",
+    "5) لو السؤال مش عن المنصة أو المواد، رجّعه بلطف للمواد والمنصة."
+  ].join("\n");
+  var STARTERS = ["إزاي أذاكر مادة السلامة؟","فين فيديوهات الميكنة الزراعية؟","إزاي أستخدم «اختبر نفسك»؟","أتواصل مع أيمن إزاي؟"];
+
+  var fab = document.getElementById("aiFab"), panel = document.getElementById("aiPanel"),
+      body = document.getElementById("aiBody"), text = document.getElementById("aiText"),
+      send = document.getElementById("aiSend"), closeBtn = document.getElementById("aiClose");
+  if(!fab || !panel || !body || !text || !send) return;
+
+  var history = [], chain = PREF.slice(), chainLoaded = false, busy = false, dots = null;
+
+  function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function fmt(t){
+    var h = esc(t);
+    h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,)])/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>';});
+    h = h.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    h = h.replace(/^\s*[-*]\s+/gm,"• ");
+    return h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
+  }
+  function bubble(html, cls){
+    var d = document.createElement("div");
+    d.className = "ai-msg " + cls;
+    d.innerHTML = html;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+    return d;
+  }
+  function chips(){
+    var wrap = document.createElement("div");
+    wrap.className = "ai-chips";
+    STARTERS.forEach(function(q){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ai-chip"; b.textContent = q;
+      b.addEventListener("click", function(){ wrap.remove(); ask(q); });
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }
+  function showDots(){
+    if (dots) return;
+    dots = document.createElement("div");
+    dots.className = "ai-dots";
+    dots.innerHTML = "<i></i><i></i><i></i>";
+    body.appendChild(dots);
+    body.scrollTop = body.scrollHeight;
+  }
+  function hideDots(){ if(dots){ dots.remove(); dots = null; } }
+
+  /* --- proof of work in a worker: keeps the main thread free --- */
+  function sha256(t){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  var powWorker = null;
+  function getWorker(){
+    if (powWorker) return powWorker;
+    if (typeof Worker === "undefined" || typeof Blob === "undefined" || !URL.createObjectURL) return null;
+    try{
+      var src = 'self.onmessage=async function(e){var d=e.data,c=d.challenge,z="";'+
+        'for(var k=0;k<Math.max(1,d.difficulty||4);k++)z+="0";var enc=new TextEncoder();'+
+        'for(var n=0;n<(d.max||4000000);n++){var h=await crypto.subtle.digest("SHA-256",enc.encode(c+"."+n));'+
+        'var a=new Uint8Array(h),hex="";for(var i=0;i<a.length;i++)hex+=(a[i]<16?"0":"")+a[i].toString(16);'+
+        'if(hex.indexOf(z)===0){self.postMessage({nonce:String(n)});return}}self.postMessage({error:"pow"});};';
+      powWorker = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"})));
+    }catch(e){ powWorker = null; }
+    return powWorker;
+  }
+  function solveWorker(challenge, difficulty){
+    return new Promise(function(resolve, reject){
+      var w = getWorker();
+      if (!w) { reject(new Error("no-worker")); return; }
+      var timer = setTimeout(function(){ w.onmessage = null; reject(new Error("pow-timeout")); }, 15000);
+      w.onmessage = function(ev){
+        clearTimeout(timer); w.onmessage = null;
+        var d = ev.data || {};
+        if (d.nonce !== undefined && d.nonce !== null) resolve(challenge + "." + d.nonce);
+        else reject(new Error("pow"));
+      };
+      w.onerror = function(){ clearTimeout(timer); w.onmessage = null; reject(new Error("pow-worker")); };
+      w.postMessage({challenge: challenge, difficulty: difficulty, max: 4000000});
+    });
+  }
+  function proof(){
+    return fetch(BASE + "/challenge", {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("challenge");
+      return r.json();
+    }).then(function(j){
+      var diff = Math.max(1, Number(j.difficulty) || 4);
+      return solveWorker(j.challenge, diff).catch(function(){
+        var zeros = "0".repeat(diff), n = 0;
+        return new Promise(function(resolve, reject){
+          (function step(){
+            var end = Math.min(n + 60, 4000000);
+            function one(){
+              if (n >= end) { if (n >= 4000000) reject(new Error("pow")); else setTimeout(step, 0); return; }
+              var cur = n++;
+              sha256(j.challenge + "." + cur).then(function(h){
+                if (h.indexOf(zeros) === 0) resolve(j.challenge + "." + cur); else one();
+              });
+            }
+            one();
+          })();
+        });
+      });
+    });
+  }
+  function loadChain(){
+    if (chainLoaded) return Promise.resolve();
+    chainLoaded = true;
+    return fetch(BASE + "/health", {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j || !j.verified) return;
+      var live = j.verified.map(function(v){ return v.id; }).filter(Boolean);
+      if (!live.length) return;
+      var first = PREF.filter(function(m){ return live.indexOf(m) !== -1; });
+      var rest = live.filter(function(m){ return PREF.indexOf(m) === -1; });
+      chain = first.concat(rest);
+    }).catch(function(){});
+  }
+  function askModel(model, messages){
+    return proof().then(function(p){
+      return fetch(BASE + "/v1/chat/completions", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-Aql-Proof": p},
+        body: JSON.stringify({model: model, stream: false, max_tokens: 700, messages: messages}),
+        signal: AbortSignal.timeout(20000)
+      });
+    }).then(function(r){
+      if (!r.ok) throw new Error("http-" + r.status);
+      return r.json();
+    }).then(function(j){
+      var c = (j.choices && j.choices[0] && j.choices[0].message) || {};
+      var t = String(c.content || "").trim();
+      if (!t) throw new Error("empty");
+      return t;
+    });
+  }
+  function answer(question){
+    var msgs = [{role:"system", content: KB}].concat(history.slice(-6)).concat([{role:"user", content: question}]);
+    return loadChain().then(function(){
+      var i = 0;
+      function next(){
+        if (i >= chain.length) return Promise.reject(new Error("all-failed"));
+        var m = chain[i++];
+        return askModel(m, msgs).catch(function(){ return next(); });
+      }
+      return next();
+    });
+  }
+  /* reveal progressively so the text starts showing immediately and never blocks input */
+  function reveal(el, full){
+    var i = 0, step = Math.max(10, Math.ceil(full.length / 90));
+    function tick(){
+      i = Math.min(full.length, i + step);
+      el.innerHTML = fmt(full.slice(0, i));
+      body.scrollTop = body.scrollHeight;
+      if (i < full.length) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  function ask(q){
+    if (busy) return;
+    var question = String(q || text.value || "").trim();
+    if (!question) return;
+    busy = true; send.disabled = true;
+    text.value = ""; text.style.height = "40px";
+    bubble(esc(question), "me");
+    history.push({role:"user", content: question});
+    var t0 = performance.now();
+    showDots();
+    answer(question).then(function(reply){
+      hideDots();
+      var el = bubble("", "bot");
+      reveal(el, reply);
+      history.push({role:"assistant", content: reply});
+      panel.dataset.lastMs = Math.round(performance.now() - t0);
+    }).catch(function(){
+      hideDots();
+      bubble("مش قادر أرد دلوقتي. جرّب تاني بعد شوية، أو كلّم أيمن من <a href=\"https://alambrator100k.github.io/Ayman-Abu-Zeid/\" target=\"_blank\" rel=\"noopener\">موقعه الشخصي</a>.", "bot");
+    }).then(function(){
+      busy = false; send.disabled = false;
+    });
+  }
+
+  fab.addEventListener("click", function(){
+    var open = panel.classList.toggle("open");
+    fab.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && !body.children.length) { bubble("أهلًا 👋 أنا مساعد المنصة. اسألني عن أي مادة، فيديوهاتها، أو إزاي تذاكر منها.", "bot"); chips(); }
+    if (open) setTimeout(function(){ text.focus(); }, 120);
+  });
+  closeBtn.addEventListener("click", function(){ panel.classList.remove("open"); fab.focus(); });
+  send.addEventListener("click", function(){ ask(); });
+  text.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); }
+  });
+  text.addEventListener("input", function(){
+    text.style.height = "auto";
+    text.style.height = Math.min(96, text.scrollHeight) + "px";
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")) panel.classList.remove("open"); });
+  window.aiAssistant = {ask: ask, open: function(){ if(!panel.classList.contains("open")) fab.click(); }};
+})();
+</script>
+
 </body>
 </html>
 
