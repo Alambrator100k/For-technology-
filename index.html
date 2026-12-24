@@ -2266,8 +2266,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     history.push({role:"user", content: question});
     var t0 = performance.now();
     if (quick) {
-      var qel = bubble("", "bot");
-      reveal(qel, quick);
+      var qel = bubble(fmt(quick), "bot");
+      body.scrollTop = body.scrollHeight;
       history.push({role:"assistant", content: quick});
       panel.dataset.lastMs = Math.round(performance.now() - t0);
       panel.dataset.canned = "1";
