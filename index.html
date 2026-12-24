@@ -1942,7 +1942,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 (function(){
   "use strict";
   var BASE = "https://aql-proxy.alambrator.workers.dev";
-  var PREF = ["groq/openai/gpt-oss-120b","cf/@cf/openai/gpt-oss-120b","gemini/gemini-3.5-flash-lite","cohere/command-a-03-2025","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/qwen/qwen3.8-27b","gemini/gemini-3.8-flash","cf/@cf/openai/gpt-oss-20b","groq/openai/gpt-oss-20b","cf/@cf/meta/llama-4-scout-17b-16e-instruct"];
+  var PREF = ["groq/openai/gpt-oss-120b","gemini/gemini-3.5-flash-lite","cf/@cf/openai/gpt-oss-20b","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/mistralai/mistral-small-3.1-24b-instruct","cohere/command-a-03-2025","cf/@cf/openai/gpt-oss-120b","cf/@cf/qwen/qwen3.8-27b","groq/openai/gpt-oss-20b"];
   var KB = [
     "أنت «مساعد منصة برج العرب» — المساعد الذكي جوه منصة كلية تكنولوجيا الصناعة والطاقة ببرج العرب (https://alambrator100k.github.io/For-technology-/).",
     "بتتكلم بالمصري، بأسلوب ودود ومختصر جدًا، وكل خطوة في سطر لوحدها. بتساعد الطالب في حاجتين: إزاي يستخدم أي مادة على المنصة، وفين فيديوهات الشرح.",
@@ -2027,16 +2027,21 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     dots.innerHTML = "<i></i><i></i><i></i>";
     body.appendChild(dots);
     body.scrollTop = body.scrollHeight;
-    setTimeout(function(){
-      if (dots && dots.parentNode) {
-        var hint = document.createElement("span");
-        hint.textContent = " لسه بيجمع الرد...";
+    var t0 = performance.now(), hint = null;
+    var iv = setInterval(function(){
+      if (!dots || !dots.parentNode) { clearInterval(iv); return; }
+      var s = Math.round((performance.now() - t0) / 1000);
+      if (s < 2) return;
+      if (!hint) {
+        hint = document.createElement("span");
         hint.style.cssText = "font-size:.72rem;color:#7A8599;align-self:center";
         dots.appendChild(hint);
       }
-    }, 2200);
+      hint.textContent = " لسه بيجمع الرد... (" + s + " ث)";
+    }, 500);
+    dots._iv = iv;
   }
-  function hideDots(){ if(dots){ dots.remove(); dots = null; } }
+  function hideDots(){ if(dots){ if (dots._iv) clearInterval(dots._iv); dots.remove(); dots = null; } }
 
   /* --- proof of work in a worker: keeps the main thread free --- */
   function sha256(t){
@@ -2044,32 +2049,27 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
     });
   }
-  var powWorker = null;
-  function getWorker(){
-    if (powWorker) return powWorker;
-    if (typeof Worker === "undefined" || typeof Blob === "undefined" || !URL.createObjectURL) return null;
-    try{
-      var src = 'self.onmessage=async function(e){var d=e.data,c=d.challenge,z="";'+
-        'for(var k=0;k<Math.max(1,d.difficulty||4);k++)z+="0";var enc=new TextEncoder();'+
-        'for(var n=0;n<(d.max||4000000);n++){var h=await crypto.subtle.digest("SHA-256",enc.encode(c+"."+n));'+
-        'var a=new Uint8Array(h),hex="";for(var i=0;i<a.length;i++)hex+=(a[i]<16?"0":"")+a[i].toString(16);'+
-        'if(hex.indexOf(z)===0){self.postMessage({nonce:String(n)});return}}self.postMessage({error:"pow"});};';
-      powWorker = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"})));
-    }catch(e){ powWorker = null; }
-    return powWorker;
-  }
   function solveWorker(challenge, difficulty){
     return new Promise(function(resolve, reject){
-      var w = getWorker();
-      if (!w) { reject(new Error("no-worker")); return; }
-      var timer = setTimeout(function(){ w.onmessage = null; reject(new Error("pow-timeout")); }, 15000);
+      if (typeof Worker === "undefined" || typeof Blob === "undefined" || !URL.createObjectURL) { reject(new Error("no-worker")); return; }
+      var w = null;
+      try{
+        var src = 'self.onmessage=async function(e){var d=e.data,c=d.challenge,z="";'+
+          'for(var k=0;k<Math.max(1,d.difficulty||4);k++)z+="0";var enc=new TextEncoder();'+
+          'for(var n=0;n<(d.max||4000000);n++){var h=await crypto.subtle.digest("SHA-256",enc.encode(c+"."+n));'+
+          'var a=new Uint8Array(h),hex="";for(var i=0;i<a.length;i++)hex+=(a[i]<16?"0":"")+a[i].toString(16);'+
+          'if(hex.indexOf(z)===0){self.postMessage({nonce:String(n)});return}}self.postMessage({error:"pow"});};';
+        w = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"})));
+      }catch(e){ reject(new Error("no-worker")); return; }
+      var timer = setTimeout(function(){ try{ w.terminate(); }catch(e){} reject(new Error("pow-timeout")); }, 8000);
       w.onmessage = function(ev){
-        clearTimeout(timer); w.onmessage = null;
+        clearTimeout(timer);
+        try{ w.terminate(); }catch(e){}
         var d = ev.data || {};
         if (d.nonce !== undefined && d.nonce !== null) resolve(challenge + "." + d.nonce);
         else reject(new Error("pow"));
       };
-      w.onerror = function(){ clearTimeout(timer); w.onmessage = null; reject(new Error("pow-worker")); };
+      w.onerror = function(){ clearTimeout(timer); try{ w.terminate(); }catch(e){} reject(new Error("pow-worker")); };
       w.postMessage({challenge: challenge, difficulty: difficulty, max: 4000000});
     });
   }
@@ -2105,21 +2105,20 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       var live = j.verified.map(function(v){ return v.id; }).filter(Boolean);
       if (!live.length) return;
       var first = PREF.filter(function(m){ return live.indexOf(m) !== -1; });
-      var rest = live.filter(function(m){ return PREF.indexOf(m) === -1; });
-      chain = first.concat(rest);
+      var rest = live.filter(function(m){ return PREF.indexOf(m) === -1 && !/llama-4-scout|granite-4|qwen3\.8/i.test(m); });
+      chain = first.concat(rest).slice(0, 8);
     }).catch(function(){});
   }
-  function askModel(model, messages, retried){
+  function askModel(model, messages, signal){
     var pr = preProof ? preProof.then(function(v){ preProof = null; return v; }) : proof();
     return pr.catch(function(){ return proof(); }).then(function(p){
       return fetch(BASE + "/v1/chat/completions", {
         method: "POST",
         headers: {"Content-Type": "application/json", "X-Aql-Proof": p},
-        body: JSON.stringify({model: model, stream: false, max_tokens: 600, messages: messages}),
-        signal: AbortSignal.timeout(20000)
+        body: JSON.stringify({model: model, stream: false, max_tokens: 450, messages: messages}),
+        signal: signal
       });
     }).then(function(r){
-      if (r.status === 403 && !retried) return askModel(model, messages, true);
       if (!r.ok) throw new Error("http-" + r.status);
       return r.json();
     }).then(function(j){
@@ -2129,17 +2128,43 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       return t;
     });
   }
+  /* أول موديل يرد يكسب: بنبدأ واحد، ولو ما ردّش في ٠.٩ ثانية بندخل التاني بالتوازي، وهكذا */
+  function raceAsk(models, msgs){
+    return new Promise(function(resolve, reject){
+      var idx = 0, done = false, live = 0, timers = [], ctrls = [];
+      function finish(err, txt){
+        if (done) return;
+        done = true;
+        timers.forEach(clearTimeout);
+        ctrls.forEach(function(c){ try{ c.abort(); }catch(e){} });
+        if (err) reject(err); else resolve(txt);
+      }
+      function startNext(){
+        if (done || idx >= models.length) return;
+        var model = models[idx++];
+        var ctrl = new AbortController();
+        ctrls.push(ctrl);
+        live++;
+        var killer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000);
+        timers.push(killer);
+        askModel(model, msgs, ctrl.signal).then(function(txt){
+          clearTimeout(killer);
+          finish(null, txt);
+        }).catch(function(){
+          clearTimeout(killer);
+          live--;
+          if (done) return;
+          if (idx >= models.length && live === 0) finish(new Error("all-failed"));
+          else startNext();
+        });
+        timers.push(setTimeout(function(){ if (!done) startNext(); }, 900));
+      }
+      startNext();
+    });
+  }
   function answer(question){
     var msgs = [{role:"system", content: KB}].concat(history.slice(-6)).concat([{role:"user", content: question}]);
-    return loadChain().then(function(){
-      var i = 0;
-      function next(){
-        if (i >= chain.length) return Promise.reject(new Error("all-failed"));
-        var m = chain[i++];
-        return askModel(m, msgs).catch(function(){ return next(); });
-      }
-      return next();
-    });
+    return loadChain().then(function(){ return raceAsk(chain.slice(), msgs); });
   }
   /* reveal progressively so the text starts showing immediately and never blocks input */
   function reveal(el, full){
