@@ -2006,19 +2006,14 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     dots.innerHTML = "<i></i><i></i><i></i>";
     body.appendChild(dots);
     body.scrollTop = body.scrollHeight;
-    var t0 = performance.now(), hint = null;
-    var iv = setInterval(function(){
-      if (!dots || !dots.parentNode) { clearInterval(iv); return; }
-      var s = Math.round((performance.now() - t0) / 1000);
-      if (s < 2) return;
-      if (!hint) {
-        hint = document.createElement("span");
+    setTimeout(function(){
+      if (dots && dots.parentNode && !dots.querySelector("span")) {
+        var hint = document.createElement("span");
+        hint.textContent = " لسه بيجمع الرد...";
         hint.style.cssText = "font-size:.72rem;color:#7A8599;align-self:center";
         dots.appendChild(hint);
       }
-      hint.textContent = " لسه بيجمع الرد... (" + s + " ث)";
-    }, 500);
-    dots._iv = iv;
+    }, 1600);
   }
   function hideDots(){ if(dots){ if (dots._iv) clearInterval(dots._iv); dots.remove(); dots = null; } }
 
@@ -2053,7 +2048,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     });
   }
   function proof(){
-    return fetch(BASE + "/challenge", {cache:"no-store"}).then(function(r){
+    return fetch(BASE + "/challenge", {cache:"no-store", signal: AbortSignal.timeout(5000)}).then(function(r){
       if (!r.ok) throw new Error("challenge");
       return r.json();
     }).then(function(j){
@@ -2079,7 +2074,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   function loadChain(){
     if (chainLoaded) return Promise.resolve();
     chainLoaded = true;
-    return fetch(BASE + "/health", {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    return fetch(BASE + "/health", {cache:"no-store", signal: AbortSignal.timeout(5000)}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if (!j || !j.verified) return;
       var live = j.verified.map(function(v){ return v.id; }).filter(Boolean);
       if (!live.length) return;
@@ -2090,7 +2085,10 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   }
   function askModel(model, messages, signal){
     var pr = preProof ? preProof.then(function(v){ preProof = null; return v; }) : proof();
-    return pr.catch(function(){ return proof(); }).then(function(p){
+    return pr.catch(function(){ return null; }).then(function(p){
+      if (!p) return proof();
+      return p;
+    }).then(function(p){
       return fetch(BASE + "/v1/chat/completions", {
         method: "POST",
         headers: {"Content-Type": "application/json", "X-Aql-Proof": p},
@@ -2107,38 +2105,49 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       return t;
     });
   }
-  /* أول موديل يرد يكسب: بنبدأ واحد، ولو ما ردّش في ٠.٩ ثانية بندخل التاني بالتوازي، وهكذا */
+  /* أول موديل يرد يكسب: بنبدأ ٣ موديلات مع بعض، وبنضخ موديل جديد طول ما مفيش رد */
   function raceAsk(models, msgs){
     return new Promise(function(resolve, reject){
-      var idx = 0, done = false, live = 0, timers = [], ctrls = [];
+      var started = 0, live = 0, done = false, ctrls = [], timers = [], pump = null;
+      var MAX = Math.min(models.length, 4);
       function finish(err, txt){
         if (done) return;
         done = true;
+        if (pump) clearInterval(pump);
         timers.forEach(clearTimeout);
         ctrls.forEach(function(c){ try{ c.abort(); }catch(e){} });
         if (err) reject(err); else resolve(txt);
       }
-      function startNext(){
-        if (done || idx >= models.length) return;
-        var model = models[idx++];
+      function startOne(){
+        if (done || started >= MAX) return;
+        var model = models[started++];
         var ctrl = new AbortController();
-        ctrls.push(ctrl);
-        live++;
-        var killer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000);
+        ctrls.push(ctrl); live++;
+        var killer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000);
         timers.push(killer);
-        askModel(model, msgs, ctrl.signal).then(function(txt){
+        var attempt = Promise.race([
+          askModel(model, msgs, ctrl.signal),
+          new Promise(function(_, rej){ timers.push(setTimeout(function(){ try{ ctrl.abort(); }catch(e){} rej(new Error("slow")); }, 6000)); })
+        ]);
+        attempt.then(function(txt){
           clearTimeout(killer);
           finish(null, txt);
         }).catch(function(){
           clearTimeout(killer);
           live--;
           if (done) return;
-          if (idx >= models.length && live === 0) finish(new Error("all-failed"));
-          else startNext();
+          if (started >= MAX && live === 0) finish(new Error("all-failed"));
+          else startOne();
         });
-        timers.push(setTimeout(function(){ if (!done) startNext(); }, 900));
       }
-      startNext();
+      startOne();
+      timers.push(setTimeout(startOne, 350));
+      pump = setInterval(function(){
+        if (done) { clearInterval(pump); return; }
+        if (live < 2 && started < MAX) startOne();
+      }, 650);
+      timers.push(setTimeout(function(){ if (pump) clearInterval(pump); }, 12000));
+      timers.push(setTimeout(function(){ finish(new Error("timeout")); }, 9000));
     });
   }
   function answer(question){
@@ -2179,7 +2188,9 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       panel.dataset.lastMs = Math.round(performance.now() - t0);
     }).catch(function(){
       hideDots();
-      bubble("مش قادر أرد دلوقتي. جرّب تاني بعد شوية، أو كلّم أيمن من <a href=\"https://alambrator100k.github.io/Ayman-Abu-Zeid/\" target=\"_blank\" rel=\"noopener\">موقعه الشخصي</a>.", "bot");
+      var errEl = bubble("السيرفر مشغول دلوقتي ومقدرتش أجيب رد. <a href=\"#\" class=\"ai-retry\">جرّب تاني</a> — أو كلّم أيمن من <a href=\"https://alambrator100k.github.io/Ayman-Abu-Zeid/\" target=\"_blank\" rel=\"noopener\">موقعه الشخصي</a>.", "bot");
+      var rt = errEl.querySelector(".ai-retry");
+      if (rt) rt.addEventListener("click", function(ev){ ev.preventDefault(); errEl.remove(); ask(question); });
     }).then(function(){
       busy = false; send.disabled = false;
     });
