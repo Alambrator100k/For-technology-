@@ -1982,7 +1982,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     "2) استخدم المعلومات اللي فوق بس. لو مش متأكد قول كده وقترح يتواصل مع أيمن.",
     "3) اكتب اللينكات كاملة عشان تتفتح بالضغط.",
     "4) متذكرش أسماء موديلات أو تفاصيل تقنية عن طريقة شغل المساعد.",
-    "5) لو السؤال مش عن المنصة أو المواد، رجّعه بلطف للمواد والمنصة."
+    "5) لو السؤال مش عن المنصة أو المواد، رجّعه بلطف للمواد والمنصة.",
+    "6) خلي الرد ٥ أسطر كحد أقصى إلا لو طلب تفاصيل."
   ].join("\n");
   var STARTERS = ["إزاي أذاكر مادة السلامة؟","فين فيديوهات الميكنة الزراعية؟","إزاي أستخدم «اختبر نفسك»؟","أتواصل مع أيمن إزاي؟"];
 
@@ -2115,7 +2116,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       return fetch(BASE + "/v1/chat/completions", {
         method: "POST",
         headers: {"Content-Type": "application/json", "X-Aql-Proof": p},
-        body: JSON.stringify({model: model, stream: false, max_tokens: 450, messages: messages}),
+        body: JSON.stringify({model: model, stream: false, max_tokens: 320, messages: messages}),
         signal: signal
       });
     }).then(function(r){
