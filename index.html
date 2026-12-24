@@ -1943,36 +1943,26 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   "use strict";
   var BASE = "https://aql-proxy.alambrator.workers.dev";
   var PREF = ["groq/openai/gpt-oss-120b","gemini/gemini-3.5-flash-lite","cf/@cf/openai/gpt-oss-20b","cf/@cf/meta/llama-3.3-70b-instruct-fp8-fast","cf/@cf/mistralai/mistral-small-3.1-24b-instruct","cohere/command-a-03-2025","cf/@cf/openai/gpt-oss-120b","cf/@cf/qwen/qwen3.8-27b","groq/openai/gpt-oss-20b"];
-  var KB = [
-    "أنت «مساعد منصة برج العرب» — المساعد الذكي جوه منصة كلية تكنولوجيا الصناعة والطاقة ببرج العرب (https://alambrator100k.github.io/For-technology-/).",
-    "بتتكلم بالمصري، بأسلوب ودود ومختصر جدًا، وكل خطوة في سطر لوحدها. بتساعد الطالب في حاجتين: إزاي يستخدم أي مادة على المنصة، وفين فيديوهات الشرح.",
-    "",
-    "## المواد: موقع كل مادة ولينك فيديوهاتها",
-    "- الميكنة الزراعية: الموقع: https://alambrator100k.github.io/Mechanization/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLMxk9XCGJ2qk\n- الورش: الموقع: https://alambrator100k.github.io/Workshops/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLcPrU2si8VBw\n- علم الاجتماع الصناعي: الموقع: https://alambrator100k.github.io/Sociology/ | مفيش قائمة فيديوهات للمادة\n- اللغة الإنجليزية: الموقع: https://alambrator100k.github.io/En-technology/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLaMGJCyjMYb0\n- الرياضيات: الموقع: https://alambrator100k.github.io/-MATH-MASTER/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLYvBQARQqTs0xz4oojhdpYwoPEhmJujmM\n- تكنولوجيا المعلومات: الموقع: https://alambrator100k.github.io/IT/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLS6kZMgcKUIA\n- الري والصرف: الموقع: https://alambrator100k.github.io/Irrigation-drainage-/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLWW_Fif2Oh7o\n- السلامة والصحة المهنية: الموقع: https://alambrator100k.github.io/Safety/ | مفيش قائمة فيديوهات للمادة\n- الرسم الهندسي: قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLes8gf3UJmg8",
-    "",
-    "## الفيديوهات (كل فيديو بلينكه) — استخدم العناوين دي بس",
-    "- الخراطة وقالب الرمل — كل قوانين الورش في 13 دقيقة | مثال محلول لكل قانون: https://www.youtube.com/watch?v=nlCWWRHgH5o\n- مسائل الري والصرف والميكنة — مسألة الجدول خطوة بخطوة: https://www.youtube.com/watch?v=Jv1LXx4Srcc\n- شرح جزء الفاينل في الميكنة الزراعية | السعة الحقلية والقدرة وأنظمة الدفع: https://www.youtube.com/watch?v=bcXkssqKzV0\n- الري والصرف | جزء الفاينل كامل: القوانين والمسائل بأرقامها: https://www.youtube.com/watch?v=lr2pICScO98\n- بنك أسئلة الفاينل كامل — ميكنة زراعية وري وصرف | ٩١ سؤال محلول: https://www.youtube.com/watch?v=BrWqh4tDvFM\n- مراجعة الإنجليزي للفاينل — تحويل الأزمنة وفهم القطعة والاختياري والترجمة: https://www.youtube.com/watch?v=vi3Y6owanuE\n- الإسقاط في ٢:٣٤ — المساقط التلاتة بأنيميشن: https://www.youtube.com/watch?v=g7w4w9K0vfQ\n- تمارين المساقط — خمسة أشكال من الكتاب: الحل والخطأ الشائع: https://www.youtube.com/watch?v=2qsFOICA44A\n- الإسقاط في الرسم الهندسي — الدرس الكامل: https://www.youtube.com/watch?v=PawJ_RhCjtE\n- المبني للمجهول في كل الأزمنة (Passive in all tenses): https://www.youtube.com/watch?v=JbX2CHGbpxo\n- المبني للمجهول: فكرة Active و Passive: https://www.youtube.com/watch?v=m72E1VhHOeQ\n- الأزمنة المستقبلية المتقدمة: will be و will have: https://www.youtube.com/watch?v=zdf3DYagdVI\n- المستقبل بـ will و will ضد going to: https://www.youtube.com/watch?v=66JGpjtyBc0\n- المستقبل بـ going to: https://www.youtube.com/watch?v=8_i5af55E-0\n- الرسم الهندسي | رسمة 30: لسانان نص دايرة على الجنبين: https://www.youtube.com/watch?v=vowlRFhZkkQ\n- الرسم الهندسي | رسمة 31: عينتان وفلانشة بست خروق: https://www.youtube.com/watch?v=2ef4I5W3v3E\n- الرسم الهندسي | رسمة 29: عينتان وفلانشة بتمانينة خروق: https://www.youtube.com/watch?v=G-lbQpRytfg\n- الرسم الهندسي | رسمة 28: وصلة بأربع خروق وقوسين متماسين: https://www.youtube.com/watch?v=4NbnrlLs7AE\n- الرسم الهندسي | رسمة 21: قوسان متماسان R45 و R75: https://www.youtube.com/watch?v=Hdkngd7ypyU\n- الرسم الهندسي | رسمة 25: قوسان متماسان مع دايرة من نقطة خارجها: https://www.youtube.com/watch?v=sgTO8sm9LUo\n- الرسم الهندسي | رسمة 24: أقواس التماس R40 و R30: https://www.youtube.com/watch?v=9I-qXK9qIY0\n- الرسم الهندسي | رسمة 27: أقواس التماس R50 و R100 بين دايرتين: https://www.youtube.com/watch?v=UKLydouG-_A\n- المقارنة والتفضيل و as ... as: https://www.youtube.com/watch?v=ZXuwraXbWZU\n- التراكيب والأساليب في فقرة أكتوبر: https://www.youtube.com/watch?v=cycFG3hJyKQ\n- فقرة أكتوبر سطر سطر: https://www.youtube.com/watch?v=787nRGUzdRo\n- الماضي البسيط والماضي المستمر: https://www.youtube.com/watch?v=Bsga9bWbeFw\n- المستمر مقابل البسيط وأفعال الحالة: https://www.youtube.com/watch?v=eUmFvB5Kp5E\n- المضارع المستمر والمضارع البسيط: https://www.youtube.com/watch?v=lOP877mhMLw\n- تحليل الجملة كلمة كلمة: https://www.youtube.com/watch?v=bmn30caUuQM\n- أقسام الكلام ٢ — الضمير والمُحدِّد وحرف الجر وحرف الربط: https://www.youtube.com/watch?v=NbxZot-XuKU",
-    "",
-    "## قواعد الشرح والفيديوهات",
-    "1) لو حد طلب شرح مادة: إدّيه لينك موقعها، ولو ليها قائمة فيديوهات إدّيه اللينك كمان.",
-    "2) لو حد سأل عن موضوع متشرح في اليوتيوب: دوّر في قائمة الفيديوهات على أقرب عنوان وإدّيه لينكه بالظبط.",
-    "3) لو مفيش فيديو للموضوع: قول كده بصراحة وادّيه لينك موقع المادة.",
-    "4) متخترعش ولا لينك مش موجود في القوائم اللي فوق.",
-    "",
-    "## التواصل مع أيمن",
-    "- الموقع الشخصي (فيه كل وسائل التواصل): https://alambrator100k.github.io/Ayman-Abu-Zeid/",
-    "- واتساب: https://wa.me/201080482163",
-    "- جيت هاب: https://github.com/Alambrator100k",
-    "لو حد عايز يتواصل، وجّهه للموقع الشخصي أو واتساب.",
-    "",
-    "## قواعد",
-    "1) رد بالمصري، قصير وواضح، خطوة في كل سطر.",
-    "2) استخدم المعلومات اللي فوق بس. لو مش متأكد قول كده وقترح يتواصل مع أيمن.",
-    "3) اكتب اللينكات كاملة عشان تتفتح بالضغط.",
-    "4) متذكرش أسماء موديلات أو تفاصيل تقنية عن طريقة شغل المساعد.",
-    "5) لو السؤال مش عن المنصة أو المواد، رجّعه بلطف للمواد والمنصة.",
-    "6) خلي الرد ٥ أسطر كحد أقصى إلا لو طلب تفاصيل."
-  ].join("\n");
+  var KB = "أنت «مساعد منصة برج العرب» — المساعد الذكي جوه منصة كلية تكنولوجيا الصناعة والطاقة ببرج العرب (https://alambrator100k.github.io/For-technology-/).\nبتتكلم بالمصري، بأسلوب ودود ومختصر جدًا، وكل خطوة في سطر لوحدها. بتساعد الطالب في: إزاي يستخدم أي مادة، ولينك شرحها، ولينك الفيديو لو موجود، والتواصل مع أيمن.\n\n## إزاي تستخدم أي مادة (الخطوات اللي تقولها للطالب)\n1. افتح كارت المادة من الصفحة الرئيسية للمنصة.\n2. جوه موقع المادة فيه الشرح مقسّم أقسام، والقائمة الجانبية بتوديك لأي قسم بضغطة.\n3. في آخر كل قسم فيه أسئلة: في الوضع العادي أول ما تختار إجابة بتعرف صح ولا غلط على طول ويظهر الحل والسبب، والأسئلة المقالية إجابتها النموذجية ظاهرة تحت السؤال.\n4. فيه زر «التبديل لوضع الاختبار»: بيخفي كل الحلول، بتحل كل الأسئلة، وبعد «صحّح الإجابات» بتطلع الدرجة والأجزاء اللي تراجعها، وبعدها «العودة للوضع العادي».\n5. المواقع بتشتغل أوفلاين بعد أول زيارة، وفيه وضع ليلي ووضع قراءة من الإعدادات.\n\n## المواد: موقع كل مادة ولينك فيديوهاتها\n- الميكنة الزراعية: الموقع: https://alambrator100k.github.io/Mechanization/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLMxk9XCGJ2qk\n- الورش: الموقع: https://alambrator100k.github.io/Workshops/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLcPrU2si8VBw\n- علم الاجتماع الصناعي: الموقع: https://alambrator100k.github.io/Sociology/ | مفيش قائمة فيديوهات للمادة\n- اللغة الإنجليزية: الموقع: https://alambrator100k.github.io/En-technology/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLaMGJCyjMYb0\n- الرياضيات: الموقع: https://alambrator100k.github.io/-MATH-MASTER/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLYvBQARQqTs0xz4oojhdpYwoPEhmJujmM\n- تكنولوجيا المعلومات: الموقع: https://alambrator100k.github.io/IT/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLS6kZMgcKUIA\n- الري والصرف: الموقع: https://alambrator100k.github.io/Irrigation-drainage-/ | قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLWW_Fif2Oh7o\n- السلامة والصحة المهنية: الموقع: https://alambrator100k.github.io/Safety/ | مفيش قائمة فيديوهات للمادة\n- الرسم الهندسي: قائمة الفيديوهات: https://www.youtube.com/playlist?list=PLes8gf3UJmg8\n\n## التواصل مع أيمن\n- الموقع الشخصي (فيه كل وسائل التواصل): https://alambrator100k.github.io/Ayman-Abu-Zeid/\n- واتساب: https://wa.me/201080482163\n- جيت هاب: https://github.com/Alambrator100k\n\n## قواعد صارمة\n1) رد بالمصري، ٥ أسطر كحد أقصى إلا لو طلب تفاصيل.\n2) لو حد طلب شرح مادة: إدّيه لينك موقعها من القائمة، ولو ليها قائمة فيديوهات إدّي اللينك كمان.\n3) لو حد سأل عن موضوع متشرح في اليوتيوب: لو وصلتك «فيديوهات مرشحة» تحت السؤال، اختار الأنسب منهم وإدّي لينكه بالظبط زي ما هو.\n4) ممنوع تمامًا تكتب أي لينك يوتيوب من دماغك: مسموح بس باللينكات اللي في قوائم المواد أو الفيديوهات المرشحة. لو مفيش، قول «مفيش فيديو للموضوع ده» وادّيه لينك موقع المادة.\n5) متذكرش أسماء موديلات ولا تفاصيل تقنية عن طريقة شغل المساعد.\n6) لو السؤال مش عن المنصة أو المواد، رجّعه بلطف للمواد والمنصة.";
+  var VIDEOS = [["nlCWWRHgH5o", "الخراطة وقالب الرمل — كل قوانين الورش في 13 دقيقة | مثال محلول لكل قانون"], ["Jv1LXx4Srcc", "مسائل الري والصرف والميكنة — مسألة الجدول خطوة بخطوة"], ["bcXkssqKzV0", "شرح جزء الفاينل في الميكنة الزراعية | السعة الحقلية والقدرة وأنظمة الدفع"], ["lr2pICScO98", "الري والصرف | جزء الفاينل كامل: القوانين والمسائل بأرقامها"], ["BrWqh4tDvFM", "بنك أسئلة الفاينل كامل — ميكنة زراعية وري وصرف | ٩١ سؤال محلول"], ["vi3Y6owanuE", "مراجعة الإنجليزي للفاينل — تحويل الأزمنة وفهم القطعة والاختياري والترجمة"], ["g7w4w9K0vfQ", "الإسقاط في ٢:٣٤ — المساقط التلاتة بأنيميشن"], ["2qsFOICA44A", "تمارين المساقط — خمسة أشكال من الكتاب: الحل والخطأ الشائع"], ["PawJ_RhCjtE", "الإسقاط في الرسم الهندسي — الدرس الكامل"], ["JbX2CHGbpxo", "المبني للمجهول في كل الأزمنة (Passive in all tenses)"], ["m72E1VhHOeQ", "المبني للمجهول: فكرة Active و Passive"], ["zdf3DYagdVI", "الأزمنة المستقبلية المتقدمة: will be و will have"], ["66JGpjtyBc0", "المستقبل بـ will و will ضد going to"], ["8_i5af55E-0", "المستقبل بـ going to"], ["vowlRFhZkkQ", "الرسم الهندسي | رسمة 30: لسانان نص دايرة على الجنبين"], ["2ef4I5W3v3E", "الرسم الهندسي | رسمة 31: عينتان وفلانشة بست خروق"], ["G-lbQpRytfg", "الرسم الهندسي | رسمة 29: عينتان وفلانشة بتمانينة خروق"], ["4NbnrlLs7AE", "الرسم الهندسي | رسمة 28: وصلة بأربع خروق وقوسين متماسين"], ["Hdkngd7ypyU", "الرسم الهندسي | رسمة 21: قوسان متماسان R45 و R75"], ["sgTO8sm9LUo", "الرسم الهندسي | رسمة 25: قوسان متماسان مع دايرة من نقطة خارجها"], ["9I-qXK9qIY0", "الرسم الهندسي | رسمة 24: أقواس التماس R40 و R30"], ["UKLydouG-_A", "الرسم الهندسي | رسمة 27: أقواس التماس R50 و R100 بين دايرتين"], ["ZXuwraXbWZU", "المقارنة والتفضيل و as ... as"], ["cycFG3hJyKQ", "التراكيب والأساليب في فقرة أكتوبر"], ["787nRGUzdRo", "فقرة أكتوبر سطر سطر"], ["Bsga9bWbeFw", "الماضي البسيط والماضي المستمر"], ["eUmFvB5Kp5E", "المستمر مقابل البسيط وأفعال الحالة"], ["lOP877mhMLw", "المضارع المستمر والمضارع البسيط"], ["bmn30caUuQM", "تحليل الجملة كلمة كلمة"], ["NbxZot-XuKU", "أقسام الكلام ٢ — الضمير والمُحدِّد وحرف الجر وحرف الربط"]];
+
+  function normAr(t){
+    return String(t || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[أإآا]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه").replace(/[ؤئ]/g, "ء");
+  }
+  function matchVideos(q){
+    var qn = normAr(q).replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4?!.,:;()\[\]"'«»\-]/g, " ").replace(/\s+/g, " ");
+    var words = qn.split(/\s+/).filter(function(w){ return w.length >= 3; });
+    if (!words.length) return [];
+    var scored = VIDEOS.map(function(v){
+      var tn = normAr(v[1]), score = 0;
+      words.forEach(function(w){ if (tn.indexOf(w) !== -1) score += (w.length >= 5 ? 2 : 1); });
+      return {id: v[0], title: v[1], score: score};
+    }).filter(function(x){ return x.score >= 2; });
+    scored.sort(function(a, b){ return b.score - a.score; });
+    return scored.slice(0, 2);
+  }
   var STARTERS = ["إزاي أذاكر مادة السلامة؟","فين فيديوهات الميكنة الزراعية؟","إزاي أستخدم «اختبر نفسك»؟","أتواصل مع أيمن إزاي؟"];
 
   var fab = document.getElementById("aiFab"), panel = document.getElementById("aiPanel"),
@@ -2152,7 +2142,12 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     });
   }
   function answer(question){
-    var msgs = [{role:"system", content: KB}].concat(history.slice(-6)).concat([{role:"user", content: question}]);
+    var sys = KB, mv = matchVideos(question);
+    if (mv.length) {
+      sys += "\n\n## فيديوهات مرشحة للسؤال (لينكات حقيقية — استخدم واحد منها بالظبط لو مناسب)\n" +
+        mv.map(function(v){ return "- " + v.title + ": https://www.youtube.com/watch?v=" + v.id; }).join("\n");
+    }
+    var msgs = [{role:"system", content: sys}].concat(history.slice(-6)).concat([{role:"user", content: question}]);
     return loadChain().then(function(){ return raceAsk(chain.slice(), msgs); });
   }
   /* reveal progressively so the text starts showing immediately and never blocks input */
