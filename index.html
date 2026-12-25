@@ -2081,8 +2081,22 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       if (!live.length) return;
       var first = PREF.filter(function(m){ return live.indexOf(m) !== -1; });
       var rest = live.filter(function(m){ return PREF.indexOf(m) === -1 && !/llama-4-scout|granite-4|qwen3\.8/i.test(m); });
-      chain = first.concat(rest).slice(0, 8);
+      var ordered = first.concat(rest).slice(0, 8);
+      /* نوزّع على المزودين بالتناوب عشان مفتاح واحد ما يخلصش لوحده */
+      var seen = {}, rr = [];
+      ordered.forEach(function(m){ var pv = m.split("/")[0]; (seen[pv] = seen[pv] || []).push(m); });
+      var keys = Object.keys(seen), maxLen = 0;
+      keys.forEach(function(k){ maxLen = Math.max(maxLen, seen[k].length); });
+      for (var i = 0; i < maxLen; i++) keys.forEach(function(k){ if (seen[k][i]) rr.push(seen[k][i]); });
+      chain = rr;
     }).catch(function(){});
+  }
+  var lastErr = null;
+  function classify(status, body){
+    var msg = "", scope = "", retry = null;
+    try { var j = JSON.parse(body || "{}"); msg = j.error || j.message || j.detail || ""; scope = j.scope || j.limit || ""; retry = j.retryAfter || j.retry_after || null; } catch(e) {}
+    if (typeof msg !== "string") msg = JSON.stringify(msg).slice(0, 120);
+    return {status: status, msg: msg, scope: scope, retry: retry};
   }
   function askModel(model, messages, signal){
     var pr = preProof ? preProof.then(function(v){ preProof = null; return v; }) : proof();
@@ -2097,7 +2111,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         signal: signal
       });
     }).then(function(r){
-      if (!r.ok) throw new Error("http-" + r.status);
+      if (!r.ok) return r.text().then(function(b){ lastErr = classify(r.status, b); throw new Error("http-" + r.status); });
       return r.json();
     }).then(function(j){
       var c = (j.choices && j.choices[0] && j.choices[0].message) || {};
@@ -2110,7 +2124,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   function raceAsk(models, msgs){
     return new Promise(function(resolve, reject){
       var started = 0, live = 0, done = false, ctrls = [], timers = [], pump = null;
-      var MAX = Math.min(models.length, 4);
+      var MAX = Math.min(models.length, 3);
       function finish(err, txt){
         if (done) return;
         done = true;
@@ -2142,13 +2156,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         });
       }
       startOne();
-      timers.push(setTimeout(startOne, 350));
-      pump = setInterval(function(){
-        if (done) { clearInterval(pump); return; }
-        if (live < 2 && started < MAX) startOne();
-      }, 650);
-      timers.push(setTimeout(function(){ if (pump) clearInterval(pump); }, 12000));
-      timers.push(setTimeout(function(){ finish(new Error("timeout")); }, 9000));
+      timers.push(setTimeout(function(){ if (!done && live < 2) startOne(); }, 2000));
+      timers.push(setTimeout(function(){ finish(new Error("timeout")); }, 12000));
     });
   }
   function answer(question){
@@ -2291,7 +2300,18 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       panel.dataset.lastMs = Math.round(performance.now() - t0);
     }).catch(function(){
       hideDots();
-      var errEl = bubble("السيرفر مشغول دلوقتي ومقدرتش أجيب رد. <a href=\"#\" class=\"ai-retry\">جرّب تاني</a> — أو كلّم أيمن من <a href=\"https://alambrator100k.github.io/Ayman-Abu-Zeid/\" target=\"_blank\" rel=\"noopener\">موقعه الشخصي</a>.", "bot");
+      var reason = "مش قادر أوصل للخدمة دلوقتي — يمكن النت قطع عندك.";
+      var le = lastErr || {};
+      if (le.status === 429) {
+        if (/day|daily|global|quota/i.test(String(le.scope) + " " + le.msg)) reason = "خلص حد الطلبات المسموح النهاردة على المساعد. جرّب تاني بعد ما يتجدد الحد (غالبًا بعد نص الليل).";
+        else reason = "عدد الطلبات في الدقيقة زاد. استنى دقيقة وجرّب تاني.";
+      } else if (le.status === 403) {
+        reason = "تحقق الأمان فشل. اضغط «جرّب تاني».";
+      } else if (le.status >= 500) {
+        reason = "خدمة الموديلات واقعة دلوقتي. جرّب بعد شوية.";
+      }
+      lastErr = null;
+      var errEl = bubble(reason + " <a href=\"#\" class=\"ai-retry\">جرّب تاني</a>", "bot");
       var rt = errEl.querySelector(".ai-retry");
       if (rt) rt.addEventListener("click", function(ev){ ev.preventDefault(); errEl.remove(); ask(question); });
     }).then(function(){
