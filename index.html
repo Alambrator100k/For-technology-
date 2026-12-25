@@ -2212,19 +2212,27 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         "- جيت هاب: https://github.com/Alambrator100k";
     }
     var sub = findSubject(qn);
-    if (sub && wantsVideo) {
-      var vids = VIDEOS.filter(function(v){
+    var mv = matchVideos(q);
+    if (sub) {
+      var names = [sub[0]].concat(ALIASES[sub[0]] || []).map(normAr);
+      var subVids = VIDEOS.filter(function(v){
         var tn = normAr(v[1]);
-        var names = [sub[0]].concat(ALIASES[sub[0]] || []);
-        return names.some(function(nm){ var n = normAr(nm); return n.length >= 3 && tn.indexOf(n) !== -1; });
-      }).slice(0, 4);
-      var out = "فيديوهات " + sub[0] + ":";
-      if (sub[2]) out += "\nقائمة التشغيل: " + sub[2];
-      vids.forEach(function(v){ out += "\n- " + v[1] + ": https://www.youtube.com/watch?v=" + v[0]; });
-      if (!sub[2] && !vids.length) out = "مفيش فيديوهات لمادة " + sub[0] + " على القناة لحد دلوقتي. الشرح كامل على موقع المادة" + (sub[1] ? ": " + sub[1] : ".");
-      return out;
-    }
-    if (sub && wantsLink) {
+        return names.some(function(n){ return n.length >= 3 && tn.indexOf(n) !== -1; });
+      });
+      var rest = qn.split(" ").filter(function(w){
+        return w.length >= 3 && !names.some(function(n){ return n.indexOf(w) !== -1 || w.indexOf(n) !== -1; })
+          && ["شرح","مادة","لينك","رابط","عايز","فيديو","فيديوهات","قناة","موقع","ازاي","ابدا","ذاكر","مذاكرة","على","المنصة","كل","عن","فين","فيه","يوتيوب","playlist","قائمة","تشغيل"].indexOf(w) === -1;
+      });
+      var justSubject = rest.length === 0;
+      if (wantsVideo || (!justSubject && mv.length)) {
+        var list = (mv.length ? mv.map(function(v){ return [v.id, v.title]; }) : subVids.slice(0, justSubject ? 3 : 6));
+        var out = "فيديوهات " + sub[0] + ":";
+        if (sub[2]) out += "\nقائمة التشغيل: " + sub[2];
+        list.forEach(function(v){ out += "\n- " + v[1] + ": https://www.youtube.com/watch?v=" + v[0]; });
+        if (sub[1]) out += "\nموقع المادة: " + sub[1];
+        if (!sub[2] && !list.length) out = "مفيش فيديوهات لمادة " + sub[0] + " على القناة لحد دلوقتي. الشرح كامل على موقع المادة" + (sub[1] ? ": " + sub[1] : ".");
+        return out;
+      }
       var a = "مادة " + sub[0] + ":";
       if (sub[1]) a += "\nالموقع: " + sub[1];
       if (sub[2]) a += "\nقائمة الفيديوهات: " + sub[2];
@@ -2248,7 +2256,6 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         return "- " + sub[0] + (sub[1] ? ": " + sub[1] : " (فيديوهات بس)");
       }).join("\n");
     }
-    var mv = matchVideos(q);
     if (mv.length) {
       return "الفيديوهات اللي تخص سؤالك:\n" + mv.map(function(v){
         return "- " + v.title + ": https://www.youtube.com/watch?v=" + v.id;
