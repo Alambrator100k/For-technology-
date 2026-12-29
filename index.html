@@ -2392,7 +2392,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   function esc(t){ return String(t).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];}); }
   function loadReply(){
     var t=token(); if(!t) return;
-    fetch(API+'/api/msg?token='+encodeURIComponent(t)).then(function(r){return r.json();}).then(function(d){
+    fetch(API+'/api/p/borg/msg?token='+encodeURIComponent(t)).then(function(r){return r.json();}).then(function(d){
       var list=(d&&d.messages)||[];
       var withReply=list.filter(function(m){ return m.reply && m.reply.length; });
       if(!withReply.length) return;
@@ -2414,7 +2414,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     var hp=document.getElementById('acxHp').value;
     if(body.length<2){ show('اكتب رسالتك الأول.'); return; }
     send.disabled=true; show('بتبعت…');
-    fetch(API+'/api/msg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({site:'borg',name:name,body:body,contact:contact,hp:hp})})
+    fetch(API+'/api/p/borg/msg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({site:'borg',name:name,body:body,contact:contact,hp:hp})})
       .then(function(r){return r.json();})
       .then(function(d){
         send.disabled=false;
