@@ -512,6 +512,9 @@ img,svg{display:block;max-width:100%}
 
 .settings-group{display:flex;flex-direction:column;gap:12px}
 .settings-heading{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-text-mute)}
+.settings-note{font-size:.8rem;line-height:1.6;color:var(--c-text-mute);margin:0}
+.settings-note.on{color:var(--accent);font-weight:600}
+.btn[hidden]{display:none}
 .field{display:flex;flex-direction:column;gap:8px}
 .field-label{font-size:.88rem;color:var(--c-text-soft);font-weight:500;display:flex;justify-content:space-between;align-items:center}
 .field-label output{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
@@ -949,12 +952,14 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 
   <div class="drawer-body">
     <section class="settings-group" aria-labelledby="setProfile">
-      <h3 id="setProfile" class="settings-heading">الملف الشخصي</h3>
+      <h3 id="setProfile" class="settings-heading">تسجيل الدخول</h3>
+      <p class="settings-note" id="accountStatus">مش مسجل دخول</p>
       <label class="field">
         <span class="field-label">اسم الطالب</span>
         <input type="text" class="input" id="nameInput" placeholder="اكتب اسمك هنا" maxlength="40" autocomplete="name" />
       </label>
-      <button class="btn btn-primary btn-block" id="saveNameBtn">حفظ الاسم</button>
+      <button class="btn btn-primary btn-block" id="saveNameBtn">تسجيل الدخول</button>
+      <button class="btn btn-ghost btn-block" id="logoutBtn" hidden>تسجيل الخروج</button>
     </section>
 
     <section class="settings-group" aria-labelledby="setAppearance">
@@ -2625,6 +2630,48 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 
   paintList(seenId());
   paintBadge(seenId());
+})();
+</script>
+<script>
+/* ═══════════ تسجيل الدخول جوه الإعدادات ═══════════ */
+(function () {
+  "use strict";
+
+  var KEY = "borg_elarab_2026_v1";
+  var status = document.getElementById("accountStatus");
+  var outBtn = document.getElementById("logoutBtn");
+  var loginBtn = document.getElementById("saveNameBtn");
+  if (!status || !outBtn) return;
+
+  function currentName() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return String((d && d.name) || "").trim();
+    } catch (e) { return ""; }
+  }
+
+  function sync() {
+    var n = currentName();
+    status.textContent = n ? ("مسجل دخول باسم " + n) : "مش مسجل دخول";
+    status.classList.toggle("on", !!n);
+    outBtn.hidden = !n;
+  }
+
+  outBtn.addEventListener("click", function () {
+    try {
+      var d = {};
+      try { d = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e1) { d = {}; }
+      d.name = "";
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e2) { }
+    location.reload();
+  });
+
+  if (loginBtn) {
+    loginBtn.addEventListener("click", function () { setTimeout(sync, 80); });
+  }
+
+  sync();
 })();
 </script>
 </body>
