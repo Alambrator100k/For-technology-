@@ -213,8 +213,57 @@ img,svg{display:block;max-width:100%}
   .app-dl{height:38px;padding:0 9px}
 }
 
-#profileBtn{display:none}
-@media (min-width:520px){#profileBtn{display:inline-flex}}
+/* ═══ زر الإشعارات ═══ */
+.notif-wrap{position:relative;display:inline-flex}
+#notifBtn{position:relative}
+.notif-dot{
+  position:absolute;top:5px;inset-inline-end:5px;
+  min-width:15px;height:15px;padding:0 4px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:.6rem;font-weight:700;line-height:15px;
+  text-align:center;display:none;box-shadow:0 0 0 2px var(--c-bg);pointer-events:none;
+}
+.notif-dot.on{display:block}
+.notif-panel{
+  position:fixed;z-index:90;width:322px;max-width:calc(100vw - 24px);
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);padding:6px;display:none;direction:rtl;text-align:start;
+}
+.notif-panel.open{display:block;animation:notifIn .18s var(--ease) both}
+@keyframes notifIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 4px}
+.notif-head h3{font-size:.92rem;font-weight:700;margin:0;color:var(--c-text)}
+.notif-all{font-size:.74rem;font-weight:600;color:var(--accent);background:none;border:0;cursor:pointer;padding:5px 7px;border-radius:8px;font-family:inherit}
+.notif-all:hover{background:var(--c-surface-2)}
+.notif-list{list-style:none;margin:0;padding:0 2px 2px;max-height:min(62vh,342px);overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.notif-item{display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:10px}
+.notif-item:hover{background:var(--c-surface-2)}
+.notif-item .n-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.22;margin-top:7px;flex:none;transition:opacity var(--dur) var(--ease)}
+.notif-item.unread .n-dot{opacity:1}
+.notif-item .n-wrap{display:flex;flex-direction:column;gap:3px;min-width:0}
+.notif-item .n-date{font-size:.7rem;color:var(--c-text-mute)}
+.notif-item .n-body{font-size:.86rem;line-height:1.6;color:var(--c-text)}
+@media (max-width:480px){
+  .brand-text{display:none}
+}
+@media (max-width:420px){
+  .header-inner{gap:8px}
+  .header-actions{gap:3px}
+  .icon-btn{width:34px;height:34px}
+  .app-dl{height:34px;padding:0 8px}
+  .btn-sm{padding:6px 10px;font-size:.8rem}
+  #profileBtn #profileBtnText{max-width:76px}
+}
+@media (max-width:360px){
+  .header-actions{gap:2px}
+  .icon-btn{width:32px;height:32px}
+  .app-dl{height:32px;padding:0 6px}
+  #profileBtn #profileBtnText{max-width:58px}
+}
+@media (prefers-reduced-motion:reduce){ .notif-panel.open{animation:none} }
+#profileBtn{display:none;max-width:150px}
+#profileBtn.logged-in{display:inline-flex}
+#profileBtn #profileBtnText{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:104px}
+@media (min-width:520px){#profileBtn.logged-in{display:inline-flex}}
 #profileBtn.logged-in{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);box-shadow:none}
 
 @media (min-width:900px){
@@ -722,6 +771,13 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
+
+      <div class="notif-wrap">
+        <button class="icon-btn" id="notifBtn" aria-label="الإشعارات" title="الإشعارات" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifPanel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot" id="notifDot" aria-hidden="true"></span>
+        </button>
+      </div>
 
       <a class="app-dl" id="appDownloadBtn" href="https://www.appcreator24.com/app4279803-3xyiqc" target="_blank" rel="noopener noreferrer" aria-label="تحميل تطبيق المنصة" title="تحميل تطبيق المنصة">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.5"/><path d="m7.8 10.2 4.2 4.2 4.2-4.2"/><path d="M4.5 16.8v1.2A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-1.2"/></svg>
@@ -2464,6 +2520,143 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       })
       .catch(function(){ send.disabled=false; show('مفيش اتصال، جرّب تاني.'); });
   });
+})();
+</script>
+<script>
+/* ═══════════ الإشعارات — تحديثات المنصة ═══════════ */
+(function () {
+  "use strict";
+
+  var SEEN_KEY = "borg_notifs_seen_v1";
+
+  /* أحدث إشعار فوق. ضيف عنصر جديد بـ id أكبر وهو يظهر لوحده. */
+  var ITEMS = [
+    { id: 4, date: "30 ديسمبر 2026", text: "زر «تحميل التطبيق» بقى في الهيدر — بيفتح صفحة تحميل تطبيق المنصة في تاب جديد." },
+    { id: 3, date: "27 ديسمبر 2026", text: "المنصة بقت تشتغل من غير نت بعد أول فتحة بالنت." },
+    { id: 2, date: "24 ديسمبر 2026", text: "مساعد المنصة الذكي شغال: بجاوب على أسئلة المواد وبيوصّلك لينك المادة وفيديوهاتها." },
+    { id: 1, date: "24 ديسمبر 2026", text: "مادة السلامة والصحة المهنية اتضافت للمنصة." }
+  ];
+
+  var btn = document.getElementById("notifBtn");
+  var dot = document.getElementById("notifDot");
+  if (!btn || !dot) return;
+
+  var panel = document.createElement("div");
+  panel.className = "notif-panel";
+  panel.id = "notifPanel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "الإشعارات");
+  panel.innerHTML = '<div class="notif-head"><h3>الإشعارات</h3>' +
+    '<button type="button" class="notif-all" id="notifAll">تعليم الكل كمقروء</button></div>' +
+    '<ul class="notif-list" id="notifList"></ul>';
+  document.body.appendChild(panel);
+
+  var list = document.getElementById("notifList");
+  var newest = ITEMS[0] ? ITEMS[0].id : 0;
+
+  function seenId() {
+    try { return parseInt(localStorage.getItem(SEEN_KEY) || "0", 10) || 0; }
+    catch (e) { return 0; }
+  }
+  function setSeen(v) {
+    try { localStorage.setItem(SEEN_KEY, String(v)); } catch (e) { }
+  }
+  function unreadCount(seen) {
+    var n = 0;
+    for (var i = 0; i < ITEMS.length; i++) { if (ITEMS[i].id > seen) n++; }
+    return n;
+  }
+
+  function paintList(seen) {
+    list.innerHTML = "";
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i];
+      var li = document.createElement("li");
+      li.className = "notif-item" + (it.id > seen ? " unread" : "");
+      var d = document.createElement("span");
+      d.className = "n-dot";
+      d.setAttribute("aria-hidden", "true");
+      var w = document.createElement("div");
+      w.className = "n-wrap";
+      var dt = document.createElement("span");
+      dt.className = "n-date";
+      dt.textContent = it.date;
+      var bd = document.createElement("span");
+      bd.className = "n-body";
+      bd.textContent = it.text;
+      w.appendChild(dt);
+      w.appendChild(bd);
+      li.appendChild(d);
+      li.appendChild(w);
+      list.appendChild(li);
+    }
+  }
+
+  function paintBadge(seen) {
+    var n = unreadCount(seen);
+    if (n > 0) {
+      dot.textContent = String(n);
+      dot.classList.add("on");
+      btn.setAttribute("aria-label", "الإشعارات — " + n + " جديد");
+    } else {
+      dot.textContent = "";
+      dot.classList.remove("on");
+      btn.setAttribute("aria-label", "الإشعارات");
+    }
+  }
+
+  function place() {
+    var r = btn.getBoundingClientRect();
+    var w = panel.offsetWidth || 322;
+    var max = window.innerWidth - w - 12;
+    var left = r.right - w;
+    if (left > max) left = max;
+    if (left < 12) left = 12;
+    panel.style.top = Math.round(r.bottom + 8) + "px";
+    panel.style.left = Math.round(left) + "px";
+  }
+
+  var isOpen = false;
+
+  function show() {
+    panel.classList.add("open");
+    isOpen = true;
+    btn.setAttribute("aria-expanded", "true");
+    place();
+    paintList(seenId());
+    setSeen(newest);
+    paintBadge(seenId());
+  }
+  function hide() {
+    panel.classList.remove("open");
+    isOpen = false;
+    btn.setAttribute("aria-expanded", "false");
+  }
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (isOpen) { hide(); } else { show(); }
+  });
+  panel.addEventListener("click", function (e) { e.stopPropagation(); });
+
+  var all = document.getElementById("notifAll");
+  if (all) {
+    all.addEventListener("click", function () {
+      setSeen(newest);
+      paintList(seenId());
+      paintBadge(seenId());
+    });
+  }
+
+  document.addEventListener("click", function () { if (isOpen) hide(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen) { hide(); btn.focus(); }
+  });
+  window.addEventListener("resize", function () { if (isOpen) place(); });
+  window.addEventListener("scroll", function () { if (isOpen) place(); }, true);
+
+  paintList(seenId());
+  paintBadge(seenId());
 })();
 </script>
 </body>
