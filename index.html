@@ -2731,15 +2731,31 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   var HIT = "https://alambrator-control.pages.dev/api/p/borg/hit";
   var OFF = "borg_hit_off";
 
-  function device() {
+  function info() {
     var ua = navigator.userAgent || "";
-    var os = /iPhone|iPad|iPod/.test(ua) ? "آيفون/آيباد"
+
+    var model = "";
+    var m = ua.match(/Android\s+[0-9.]+;\s*([^;)]+?)(?:\s+Build\/|\))/);
+    if (m) model = m[1].replace(/\s*Build.*/, "").trim();
+    if (!model || /^(K|wv|generic)$/i.test(model)) model = "";
+
+    var osVer = "";
+    var a = ua.match(/Android\s+([0-9.]+)/);
+    if (a) osVer = a[1].split(".")[0];
+
+    var os = /iPhone/.test(ua) ? "آيفون"
+      : /iPad/.test(ua) ? "آيباد"
       : /Android/.test(ua) ? "أندرويد"
       : /Windows/.test(ua) ? "ويندوز"
       : /Mac OS X|Macintosh/.test(ua) ? "ماك"
       : /CrOS/.test(ua) ? "كروم بوك"
       : /Linux/.test(ua) ? "لينكس"
-      : "جهاز تاني";
+      : "جهاز";
+
+    var cls = (/iPad|Tablet|PlayBook|Silk/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua))) ? "تابلت"
+      : /iPhone|iPod|Android.*Mobile|Windows Phone|Mobile Safari/.test(ua) ? "موبايل"
+      : "كمبيوتر";
+
     var br = /Edg\//.test(ua) ? "إيدج"
       : /OPR\/|Opera/.test(ua) ? "أوبرا"
       : /SamsungBrowser/.test(ua) ? "سامسونج"
@@ -2747,7 +2763,13 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       : /Firefox\//.test(ua) ? "فايرفوكس"
       : /Safari\//.test(ua) ? "سفاري"
       : "تطبيق";
-    return os + " · " + br;
+
+    var osLabel = os + (osVer && os === "أندرويد" ? " " + osVer : "");
+    return { cls: cls, model: model, osLabel: osLabel, br: br, mobile: cls === "موبايل" };
+  }
+
+  function compose(i, model) {
+    return [i.cls, model || i.model, i.osLabel, i.br].filter(Boolean).join(" · ");
   }
 
   function studentName() {
@@ -2757,38 +2779,59 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     } catch (e) { return ""; }
   }
 
-  function waiting(ms) {
-    try {
-      var t = Number(localStorage.getItem(OFF) || 0);
-      return !!t && (Date.now() - t) < ms;
-    } catch (e) { return false; }
+  function waiting() {
+    try { var t = Number(localStorage.getItem(OFF) || 0); return !!t && Date.now() < t; } catch (e) { return false; }
   }
-  function wait(ms) {
-    try { localStorage.setItem(OFF, String(Date.now() + ms)); } catch (e) { }
-  }
-  function clearWait() {
-    try { localStorage.removeItem(OFF); } catch (e) { }
-  }
+  function wait(ms) { try { localStorage.setItem(OFF, String(Date.now() + ms)); } catch (e) { } }
+  function clearWait() { try { localStorage.removeItem(OFF); } catch (e) { } }
 
   /* ١) العداد: كل فتحة = زيارة */
   try { fetch(COUNT, { mode: "cors", cache: "no-store" }).catch(function () { }); } catch (e) { }
 
-  /* ٢) السجل: بيبدأ يبعت أول ما مسار /api/p/borg/hit يبقى موجود */
-  if (!waiting(0)) {
-    var payload = JSON.stringify({
-      site: "borg",
-      t: new Date().toISOString(),
-      dev: device(),
-      name: studentName()
-    });
+  /* ٢) السجل: وقت + نوع الجهاز (موديل لو متاح) + الاسم من الإعدادات */
+  function send(dev) {
+    if (waiting()) return;
+    var payload = JSON.stringify({ site: "borg", t: new Date().toISOString(), dev: dev, name: studentName() });
     try {
       fetch(HIT, { method: "POST", headers: { "content-type": "application/json" }, body: payload, cache: "no-store" })
         .then(function (r) {
           if (r.ok) { clearWait(); return; }
-          if (r.status >= 400 && r.status < 500) { wait(21600000); }
+          if (r.status >= 400 && r.status < 500) wait(21600000);
         })
         .catch(function () { wait(3600000); });
     } catch (e) { }
+  }
+
+  var i = info();
+
+  /* كروم/إيدج على أندرويد بيدي موديل الجهاز الحقيقي من الـClient Hints */
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    var done = false;
+    var guard = setTimeout(function () {
+      if (done) return;
+      done = true;
+      send(compose(i));
+    }, 900);
+    try {
+      navigator.userAgentData.getHighEntropyValues(["model"]).then(function (v) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        var model = (v && v.model) ? String(v.model).trim() : "";
+        if (!model || /^(K|wv|generic)$/i.test(model)) model = i.model;
+        if (navigator.userAgentData.mobile) i.cls = "موبايل";
+        send(compose(i, model));
+      }).catch(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        send(compose(i));
+      });
+    } catch (e) {
+      if (!done) { done = true; clearTimeout(guard); send(compose(i)); }
+    }
+  } else {
+    send(compose(i));
   }
 })();
 </script>
