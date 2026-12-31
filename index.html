@@ -2723,12 +2723,73 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 })();
 </script>
 <script>
-/* ═══════════ عدّاد الزوار (صامت — مفيش أي تغيير في شكل الموقع) ═══════════ */
+/* ═══════════ عدّاد الزوار + سجل الزيارات (صامت — مفيش أي تغيير في شكل الموقع) ═══════════ */
 (function () {
   "use strict";
-  try {
-    fetch("https://abacus.jasoncameron.dev/hit/alambrator/borg-visits", { mode: "cors", cache: "no-store" }).catch(function () { });
-  } catch (e) { }
+
+  var COUNT = "https://abacus.jasoncameron.dev/hit/alambrator/borg-visits";
+  var HIT = "https://alambrator-control.pages.dev/api/p/borg/hit";
+  var OFF = "borg_hit_off";
+
+  function device() {
+    var ua = navigator.userAgent || "";
+    var os = /iPhone|iPad|iPod/.test(ua) ? "آيفون/آيباد"
+      : /Android/.test(ua) ? "أندرويد"
+      : /Windows/.test(ua) ? "ويندوز"
+      : /Mac OS X|Macintosh/.test(ua) ? "ماك"
+      : /CrOS/.test(ua) ? "كروم بوك"
+      : /Linux/.test(ua) ? "لينكس"
+      : "جهاز تاني";
+    var br = /Edg\//.test(ua) ? "إيدج"
+      : /OPR\/|Opera/.test(ua) ? "أوبرا"
+      : /SamsungBrowser/.test(ua) ? "سامسونج"
+      : /Chrome\//.test(ua) ? "كروم"
+      : /Firefox\//.test(ua) ? "فايرفوكس"
+      : /Safari\//.test(ua) ? "سفاري"
+      : "تطبيق";
+    return os + " · " + br;
+  }
+
+  function studentName() {
+    try {
+      var d = JSON.parse(localStorage.getItem("borg_elarab_2026_v1") || "{}");
+      return String((d && d.name) || "").trim().slice(0, 40);
+    } catch (e) { return ""; }
+  }
+
+  function waiting(ms) {
+    try {
+      var t = Number(localStorage.getItem(OFF) || 0);
+      return !!t && (Date.now() - t) < ms;
+    } catch (e) { return false; }
+  }
+  function wait(ms) {
+    try { localStorage.setItem(OFF, String(Date.now() + ms)); } catch (e) { }
+  }
+  function clearWait() {
+    try { localStorage.removeItem(OFF); } catch (e) { }
+  }
+
+  /* ١) العداد: كل فتحة = زيارة */
+  try { fetch(COUNT, { mode: "cors", cache: "no-store" }).catch(function () { }); } catch (e) { }
+
+  /* ٢) السجل: بيبدأ يبعت أول ما مسار /api/p/borg/hit يبقى موجود */
+  if (!waiting(0)) {
+    var payload = JSON.stringify({
+      site: "borg",
+      t: new Date().toISOString(),
+      dev: device(),
+      name: studentName()
+    });
+    try {
+      fetch(HIT, { method: "POST", headers: { "content-type": "application/json" }, body: payload, cache: "no-store" })
+        .then(function (r) {
+          if (r.ok) { clearWait(); return; }
+          if (r.status >= 400 && r.status < 500) { wait(21600000); }
+        })
+        .catch(function () { wait(3600000); });
+    } catch (e) { }
+  }
 })();
 </script>
 </body>
