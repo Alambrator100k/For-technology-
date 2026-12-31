@@ -157,6 +157,8 @@ img,svg{display:block;max-width:100%}
 }
 .icon-btn:hover{background:var(--c-surface-2);color:var(--c-text)}
 .icon-btn:active{transform:scale(.94)}
+#refreshBtn.spin svg{animation:btnSpin .8s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
 .icon-moon{display:none}
 [data-theme="dark"] .icon-sun{display:none}
 [data-theme="dark"] .icon-moon{display:block}
@@ -213,6 +215,9 @@ img,svg{display:block;max-width:100%}
 .notif-item .n-wrap{display:flex;flex-direction:column;gap:3px;min-width:0}
 .notif-item .n-date{font-size:.7rem;color:var(--c-text-mute)}
 .notif-item .n-body{font-size:.86rem;line-height:1.6;color:var(--c-text)}
+.notif-item .n-title{font-size:.86rem;font-weight:700;line-height:1.5;color:var(--c-text)}
+.notif-item a.n-link{color:var(--accent);font-size:.78rem;font-weight:600;text-decoration:none}
+.notif-empty{padding:16px 10px;text-align:center;font-size:.84rem;color:var(--c-text-mute)}
 @media (max-width:480px){
   .brand-text{display:none}
 }
@@ -755,6 +760,10 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
       <a class="icon-btn" id="appDownloadBtn" href="https://www.appcreator24.com/app4279803-3xyiqc" target="_blank" rel="noopener noreferrer" aria-label="تحميل تطبيق المنصة" title="تحميل تطبيق المنصة">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.5"/><path d="m7.8 10.2 4.2 4.2 4.2-4.2"/><path d="M4.5 16.8v1.2A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-1.2"/></svg>
       </a>
+
+      <button class="icon-btn" id="refreshBtn" aria-label="تحديث الموقع" title="تحديث الموقع لأحدث نسخة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.2v5.6h-5.6"/></svg>
+      </button>
 
       <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات" aria-haspopup="dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2549,31 +2558,68 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   "use strict";
 
   var SEEN_KEY = "borg_notifs_seen_v1";
+  var API = "https://alambrator-control.pages.dev/api/p/borg/bootstrap";
 
-  /* أحدث إشعار فوق. ضيف عنصر جديد بـ id أكبر وهو يظهر لوحده. */
-  var ITEMS = [
-    { id: 4, date: "30 ديسمبر 2026", text: "زر «تحميل التطبيق» بقى في الهيدر — بيفتح صفحة تحميل تطبيق المنصة في تاب جديد." },
-    { id: 3, date: "27 ديسمبر 2026", text: "المنصة بقت تشتغل من غير نت بعد أول فتحة بالنت." },
-    { id: 2, date: "24 ديسمبر 2026", text: "مساعد المنصة الذكي شغال: بجاوب على أسئلة المواد وبيوصّلك لينك المادة وفيديوهاتها." },
-    { id: 1, date: "24 ديسمبر 2026", text: "مادة السلامة والصحة المهنية اتضافت للمنصة." }
+  /* احتياطي: لو النت قطع، تفضل آخر إشعارات معروفة ظاهرة بدل ما الخانة تبقى فاضية */
+  var FALLBACK = [
+    { id: 4, date: "2026-12-30", title: "", text: "زر «تحميل التطبيق» بقى في الهيدر — بيفتح صفحة تحميل تطبيق المنصة في تاب جديد.", link: "" },
+    { id: 3, date: "2026-12-27", title: "", text: "المنصة بقت تشتغل من غير نت بعد أول فتحة بالنت.", link: "" },
+    { id: 2, date: "2026-12-24", title: "", text: "مساعد المنصة الذكي شغال: بجاوب على أسئلة المواد وبيوصّلك لينك المادة وفيديوهاتها.", link: "" },
+    { id: 1, date: "2026-12-24", title: "", text: "مادة السلامة والصحة المهنية اتضافت للمنصة.", link: "" }
   ];
 
-  var btn = document.getElementById("notifBtn");
-  var dot = document.getElementById("notifDot");
-  if (!btn || !dot) return;
+  var ITEMS = FALLBACK.slice();
+  var MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
-  var panel = document.createElement("div");
-  panel.className = "notif-panel";
-  panel.id = "notifPanel";
-  panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "الإشعارات");
-  panel.innerHTML = '<div class="notif-head"><h3>الإشعارات</h3>' +
-    '<button type="button" class="notif-all" id="notifAll">تعليم الكل كمقروء</button></div>' +
-    '<ul class="notif-list" id="notifList"></ul>';
-  document.body.appendChild(panel);
+  function newestId() { return ITEMS.length ? Number(ITEMS[0].id) || 0 : 0; }
 
-  var list = document.getElementById("notifList");
-  var newest = ITEMS[0] ? ITEMS[0].id : 0;
+  function fmtDay(v) {
+    if (!v) return "";
+    var d = new Date(v);
+    if (isNaN(d)) return "";
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function itemFromNotice(n) {
+    if (!n) return null;
+    var id = Number(n.id) || 0;
+    if (!id) return null;
+    return {
+      id: id,
+      date: n.created_at || n.starts_at || "",
+      title: String(n.title == null ? "" : n.title).trim(),
+      text: String(n.body == null ? "" : n.body).trim(),
+      link: String(n.link == null ? "" : n.link).trim(),
+      link_label: String(n.link_label == null ? "" : n.link_label).trim()
+    };
+  }
+
+  var loading = false;
+  function loadNotices() {
+    if (loading || !window.fetch) return;
+    loading = true;
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var guard = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { } }, 7000);
+    fetch(API + "?t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) {
+        var ns = d && d.notices;
+        if (!ns || !ns.length) return;
+        var out = [];
+        for (var i = 0; i < ns.length; i++) {
+          var it = itemFromNotice(ns[i]);
+          if (it) out.push(it);
+        }
+        if (!out.length) return;
+        out.sort(function (a, b) { return b.id - a.id; });
+        ITEMS = out;
+        paintList(seenId());
+        paintBadge(seenId());
+        if (isOpen) place();
+      })
+      .catch(function () { })
+      .then(function () { clearTimeout(guard); loading = false; });
+  }
 
   function seenId() {
     try { return parseInt(localStorage.getItem(SEEN_KEY) || "0", 10) || 0; }
@@ -2590,23 +2636,49 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 
   function paintList(seen) {
     list.innerHTML = "";
+    if (!ITEMS.length) {
+      var em = document.createElement("li");
+      em.className = "notif-empty";
+      em.textContent = "مفيش إشعارات دلوقتي.";
+      list.appendChild(em);
+      return;
+    }
     for (var i = 0; i < ITEMS.length; i++) {
       var it = ITEMS[i];
       var li = document.createElement("li");
-      li.className = "notif-item" + (it.id > seen ? " unread" : "");
+      li.className = "notif-item" + (Number(it.id) > seen ? " unread" : "");
       var d = document.createElement("span");
       d.className = "n-dot";
       d.setAttribute("aria-hidden", "true");
       var w = document.createElement("div");
       w.className = "n-wrap";
-      var dt = document.createElement("span");
-      dt.className = "n-date";
-      dt.textContent = it.date;
-      var bd = document.createElement("span");
-      bd.className = "n-body";
-      bd.textContent = it.text;
-      w.appendChild(dt);
-      w.appendChild(bd);
+      if (it.date) {
+        var dt = document.createElement("span");
+        dt.className = "n-date";
+        dt.textContent = fmtDay(it.date);
+        w.appendChild(dt);
+      }
+      if (it.title) {
+        var ti = document.createElement("span");
+        ti.className = "n-title";
+        ti.textContent = it.title;
+        w.appendChild(ti);
+      }
+      if (it.text) {
+        var bd = document.createElement("span");
+        bd.className = "n-body";
+        bd.textContent = it.text;
+        w.appendChild(bd);
+      }
+      if (it.link) {
+        var ln = document.createElement("a");
+        ln.className = "n-link";
+        ln.href = it.link;
+        ln.target = "_blank";
+        ln.rel = "noopener noreferrer";
+        ln.textContent = it.link_label || "افتح";
+        w.appendChild(ln);
+      }
       li.appendChild(d);
       li.appendChild(w);
       list.appendChild(li);
@@ -2645,8 +2717,9 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     btn.setAttribute("aria-expanded", "true");
     place();
     paintList(seenId());
-    setSeen(newest);
+    setSeen(newestId());
     paintBadge(seenId());
+    loadNotices();
   }
   function hide() {
     panel.classList.remove("open");
@@ -2663,7 +2736,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   var all = document.getElementById("notifAll");
   if (all) {
     all.addEventListener("click", function () {
-      setSeen(newest);
+      setSeen(newestId());
       paintList(seenId());
       paintBadge(seenId());
     });
@@ -2678,6 +2751,8 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
 
   paintList(seenId());
   paintBadge(seenId());
+  loadNotices();
+  window.addEventListener("online", loadNotices);
 })();
 </script>
 <script>
@@ -2833,6 +2908,58 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   } else {
     send(compose(i));
   }
+})();
+</script>
+<script>
+/* ═══════════ زرار تحديث الموقع — يجيب آخر نسخة من غير ما يمسح أي بيانات ═══════════ */
+(function () {
+  "use strict";
+  var btn = document.getElementById("refreshBtn");
+  if (!btn) return;
+  var busy = false;
+
+  function go() {
+    var u = location.pathname + "?v=" + Date.now();
+    if (location.hash) u += location.hash;
+    location.replace(u);
+  }
+
+  btn.addEventListener("click", function () {
+    if (busy) return;
+    busy = true;
+    btn.classList.add("spin");
+    btn.disabled = true;
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      go();
+    }
+    /* أقصى وقت للتنضيف ثانية ونص، وبعدها نعمل تحديث على أي حال */
+    var guard = setTimeout(finish, 1500);
+    var jobs = [];
+    try {
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) {
+            return k.indexOf("platform-") === 0 ? caches.delete(k) : Promise.resolve(false);
+          }));
+        }).catch(function () { }));
+      }
+      if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.unregister().catch(function () { }); }));
+        }).catch(function () { }));
+      }
+    } catch (e) { }
+    Promise.all(jobs).then(function () {
+      clearTimeout(guard);
+      finish();
+    }).catch(function () {
+      clearTimeout(guard);
+      finish();
+    });
+  });
 })();
 </script>
 </body>

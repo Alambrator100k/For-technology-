@@ -1,9 +1,9 @@
 /* ==========================================================================
    منصة برج العرب — Service Worker
    Service Worker — العمل بدون إنترنت بعد أول فتح بالنت
-   نسخة platform-2026-12-27-v1
+   نسخة platform-2026-12-31-v2
    ========================================================================== */
-var VERSION = 'platform-2026-12-27-v1';
+var VERSION = 'platform-2026-12-31-v2';
 var CACHE = VERSION;
 var CACHE_PREFIX = 'platform-';
 
@@ -71,6 +71,9 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  /* لوحة التحكم والعدّاد: دايماً من الشبكة، من غير كاش — عشان الإشعارات والزيارات تبقى طازة */
+  if (url.hostname === 'alambrator-control.pages.dev' || url.hostname === 'abacus.jasoncameron.dev') return;
 
   /* الصفحات: من الشبكة لو فيه نت، ومن الكاش لو مفيش */
   if (req.mode === 'navigate') {
