@@ -205,6 +205,8 @@ img,svg{display:block;max-width:100%}
 .notif-head h3{font-size:.92rem;font-weight:700;margin:0;color:var(--c-text)}
 .notif-all{font-size:.74rem;font-weight:600;color:var(--accent);background:none;border:0;cursor:pointer;padding:5px 7px;border-radius:8px;font-family:inherit}
 .notif-all:hover{background:var(--c-surface-2)}
+.notif-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 6px;margin-top:4px;border-top:1px solid var(--c-border);font-size:.74rem;color:var(--c-text-mute)}
+.notif-foot img{height:20px;width:auto;display:block}
 .notif-list{list-style:none;margin:0;padding:0 2px 2px;max-height:min(62vh,342px);overflow-y:auto;display:flex;flex-direction:column;gap:1px}
 .notif-item{display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:10px}
 .notif-item:hover{background:var(--c-surface-2)}
@@ -2569,10 +2571,19 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   panel.setAttribute("aria-label", "الإشعارات");
   panel.innerHTML = '<div class="notif-head"><h3>الإشعارات</h3>' +
     '<button type="button" class="notif-all" id="notifAll">تعليم الكل كمقروء</button></div>' +
-    '<ul class="notif-list" id="notifList"></ul>';
+    '<ul class="notif-list" id="notifList"></ul>' +
+    '<div class="notif-foot"><span>زوار المنصة</span><img id="visitBadge" alt="زوار المنصة" height="20" referrerpolicy="no-referrer"></div>';
   document.body.appendChild(panel);
 
   var list = document.getElementById("notifList");
+
+  /* عدّاد الزوار: كل فتحة للصفحة = زيارة واحدة (مفيش فلتر زائر فريد ومفيش كاش) */
+  var visitBadge = document.getElementById("visitBadge");
+  if (visitBadge) {
+    visitBadge.onerror = function () { visitBadge.style.display = "none"; };
+    visitBadge.src = "https://hits.sh/alambrator100k.github.io/For-technology-.svg" +
+      "?label=%D8%B2%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA&color=0F766E&style=flat-square&t=" + Date.now();
+  }
   var newest = ITEMS[0] ? ITEMS[0].id : 0;
 
   function seenId() {
