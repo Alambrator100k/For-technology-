@@ -2568,6 +2568,22 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
     { id: 1, date: "2026-12-24", title: "", text: "مادة السلامة والصحة المهنية اتضافت للمنصة.", link: "" }
   ];
 
+  var btn = document.getElementById("notifBtn");
+  var dot = document.getElementById("notifDot");
+  if (!btn || !dot) return;
+
+  var panel = document.createElement("div");
+  panel.className = "notif-panel";
+  panel.id = "notifPanel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "الإشعارات");
+  panel.innerHTML = '<div class="notif-head"><h3>الإشعارات</h3>' +
+    '<button type="button" class="notif-all" id="notifAll">تعليم الكل كمقروء</button></div>' +
+    '<ul class="notif-list" id="notifList"></ul>';
+  document.body.appendChild(panel);
+
+  var list = document.getElementById("notifList");
+
   var ITEMS = FALLBACK.slice();
   var MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
