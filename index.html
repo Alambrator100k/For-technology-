@@ -239,6 +239,12 @@ img,svg{display:block;max-width:100%}
 #profileBtn #profileBtnText{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:104px}
 @media (min-width:520px){#profileBtn.logged-in{display:inline-flex}}
 #profileBtn.logged-in{background:var(--c-surface);color:var(--c-text);border-color:var(--c-border);box-shadow:none}
+/* اسم المستخدم مش بيظهر في الهيدر — الأيقونة بس */
+#profileBtn{padding:0;width:40px;height:40px;justify-content:center;flex:none}
+#profileBtn #profileBtnText{display:none}
+@media (max-width:560px){#profileBtn{width:38px;height:38px}}
+@media (max-width:420px){#profileBtn{width:34px;height:34px}}
+@media (max-width:360px){#profileBtn{width:32px;height:32px}}
 
 @media (min-width:900px){
   .nav-desktop{display:flex}
@@ -769,7 +775,7 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
 
-      <button class="btn btn-primary btn-sm" id="profileBtn">
+      <button class="btn btn-primary btn-sm" id="profileBtn" aria-label="الحساب" title="الحساب">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span id="profileBtnText">دخول</span>
       </button>
