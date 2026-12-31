@@ -205,8 +205,6 @@ img,svg{display:block;max-width:100%}
 .notif-head h3{font-size:.92rem;font-weight:700;margin:0;color:var(--c-text)}
 .notif-all{font-size:.74rem;font-weight:600;color:var(--accent);background:none;border:0;cursor:pointer;padding:5px 7px;border-radius:8px;font-family:inherit}
 .notif-all:hover{background:var(--c-surface-2)}
-.notif-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 6px;margin-top:4px;border-top:1px solid var(--c-border);font-size:.74rem;color:var(--c-text-mute)}
-.notif-foot img{height:20px;width:auto;display:block}
 .notif-list{list-style:none;margin:0;padding:0 2px 2px;max-height:min(62vh,342px);overflow-y:auto;display:flex;flex-direction:column;gap:1px}
 .notif-item{display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:10px}
 .notif-item:hover{background:var(--c-surface-2)}
@@ -2571,19 +2569,11 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   panel.setAttribute("aria-label", "الإشعارات");
   panel.innerHTML = '<div class="notif-head"><h3>الإشعارات</h3>' +
     '<button type="button" class="notif-all" id="notifAll">تعليم الكل كمقروء</button></div>' +
-    '<ul class="notif-list" id="notifList"></ul>' +
-    '<div class="notif-foot"><span>زوار المنصة</span><img id="visitBadge" alt="زوار المنصة" height="20" referrerpolicy="no-referrer"></div>';
+    '<ul class="notif-list" id="notifList"></ul>';
   document.body.appendChild(panel);
 
   var list = document.getElementById("notifList");
 
-  /* عدّاد الزوار: كل فتحة للصفحة = زيارة واحدة (مفيش فلتر زائر فريد ومفيش كاش) */
-  var visitBadge = document.getElementById("visitBadge");
-  if (visitBadge) {
-    visitBadge.onerror = function () { visitBadge.style.display = "none"; };
-    visitBadge.src = "https://hits.sh/alambrator100k.github.io/For-technology-.svg" +
-      "?label=%D8%B2%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA&color=0F766E&style=flat-square&t=" + Date.now();
-  }
   var newest = ITEMS[0] ? ITEMS[0].id : 0;
 
   function seenId() {
@@ -2733,6 +2723,61 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   sync();
 })();
 </script>
+<script>
+/* ═══════════ عدّاد الزوار وسجل الزيارات (صامت — مفيش أي تغيير في شكل الموقع) ═══════════ */
+(function () {
+  "use strict";
+
+  var COUNT = "https://abacus.jasoncameron.dev/hit/alambrator/borg-visits";
+  var KV = "https://keyvalue.immanuel.co/api/KeyVal";
+  var APP = "4fvl3d4e";
+
+  function devCode() {
+    var ua = navigator.userAgent || "";
+    var os = /iPhone|iPad|iPod/.test(ua) ? "i" : /Android/.test(ua) ? "a" : /Windows/.test(ua) ? "w" : /Mac OS X/.test(ua) ? "m" : /Linux/.test(ua) ? "l" : "o";
+    var br = /Edg\//.test(ua) ? "e" : /OPR\/|Opera/.test(ua) ? "p" : /Chrome\//.test(ua) ? "c" : /Firefox\//.test(ua) ? "f" : /Safari\//.test(ua) ? "s" : "x";
+    return os + br;
+  }
+
+  function studentName() {
+    try {
+      var d = JSON.parse(localStorage.getItem("borg_elarab_2026_v1") || "{}");
+      return String((d && d.name) || "").replace(/[|]/g, " ").trim().slice(0, 16);
+    } catch (e) { return ""; }
+  }
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  var now = new Date();
+  var day = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  var stamp = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  var entry = stamp + "|" + devCode() + "|" + studentName();
+
+  /* 1) العداد: كل فتحة = +1 */
+  try { fetch(COUNT, { mode: "cors", cache: "no-store" }).catch(function () { }); } catch (e) { }
+
+  /* 2) السجل: بنضيف الزيارة على مفتاح اليوم نفسه */
+  var key = "d_" + day;
+  function save(list) {
+    var q = KV + "/UpdateValue/" + APP + "/" + key + "?value=" + encodeURIComponent(JSON.stringify(list));
+    try { fetch(q, { method: "POST", body: "" }).catch(function () { }); } catch (e) { }
+  }
+  function read() {
+    return fetch(KV + "/GetValue/" + APP + "/" + key, { cache: "no-store" })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        try { var s = JSON.parse(t); return JSON.parse(s) || []; } catch (e) { return []; }
+      })
+      .catch(function () { return []; });
+  }
+
+  read().then(function (list) {
+    if (!Array.isArray(list)) list = [];
+    list.push(entry);
+    while (list.length > 1 && JSON.stringify(list).length > 900) list.shift();
+    save(list);
+  });
+})();
+</script>
 </body>
 </html>
-
