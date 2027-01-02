@@ -920,6 +920,212 @@ button.search-item{width:100%;text-align:start;font:inherit;color:inherit;border
   </script>
 
 
+
+  <!-- ═══════════ الاستفتاءات ═══════════ -->
+  <style>
+  .poll-list{display:grid;gap:16px;margin-top:6px}
+  .poll-card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:clamp(16px,3vw,26px);box-shadow:var(--shadow-sm)}
+  .poll-q{margin:0;font-size:clamp(1.02rem,2.1vw,1.18rem);font-weight:600;color:var(--c-text);line-height:1.6}
+  .poll-note{margin:6px 0 0;color:var(--c-text-mute);font-size:.86rem}
+  .poll-opts{display:grid;gap:10px;margin-top:14px}
+  .poll-opt{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:12px 14px;border:1px solid var(--c-border);border-radius:var(--radius);background:var(--c-surface-2);color:var(--c-text);font:inherit;font-size:.97rem;line-height:1.5;cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+  .poll-opt:hover,.poll-opt:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--c-surface))}
+  .poll-opt:active{transform:scale(.997)}
+  .poll-opt .p-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--c-border);flex:0 0 auto;transition:border-color var(--dur) var(--ease)}
+  .poll-opt.mine{border-color:var(--accent)}
+  .poll-opt.mine .p-dot{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--c-surface)}
+  .poll-res{display:grid;gap:10px;margin-top:14px}
+  .p-res{position:relative;padding:11px 14px;border:1px solid var(--c-border);border-radius:var(--radius);background:var(--c-surface-2);overflow:hidden}
+  .p-bar{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:color-mix(in srgb,var(--accent) 17%,transparent);transition:width .45s var(--ease)}
+  .p-row{position:relative;display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .p-name{display:flex;align-items:center;gap:8px;font-size:.96rem;color:var(--c-text);line-height:1.5}
+  .p-pct{font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-text);flex:0 0 auto}
+  .p-res.mine{border-color:color-mix(in srgb,var(--accent) 50%,var(--c-border))}
+  .p-res.mine .p-name{font-weight:600}
+  .p-tick{color:var(--accent);flex:0 0 auto;display:inline-flex}
+  .poll-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--c-text-mute);font-size:.83rem}
+  .poll-pill{border:1px solid var(--c-border);border-radius:999px;padding:3px 10px;line-height:1.7}
+  .poll-pill.closed{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 42%,var(--c-border))}
+  .poll-pill.mine{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,var(--c-border))}
+  .poll-msg{margin:10px 0 0;font-size:.85rem;color:var(--danger)}
+  .poll-msg.ok{color:var(--success)}
+  @media (max-width:520px){.poll-card{padding:15px 13px}.poll-opt{padding:11px 12px;font-size:.94rem}}
+  </style>
+
+  <section id="polls" class="section" aria-labelledby="pollsTitle" hidden>
+    <div class="container">
+      <header class="section-header reveal">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>رأيك يهمّنا</span>
+          <h2 id="pollsTitle" class="section-title">استفتاءات المنصة</h2>
+          <p class="section-sub">صوّت مرة واحدة، والنتيجة بتظهرلك على طول.</p>
+        </div>
+      </header>
+      <div class="poll-list" id="pollList" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <script>
+  /* ═══════════ الاستفتاءات: بتتدار من لوحة التحكم ═══════════ */
+  (function () {
+    "use strict";
+    var API = "https://alambrator-control.pages.dev";
+    var DEV_KEY = "borg_poll_dev_v1";
+    var sec = document.getElementById("polls");
+    var box = document.getElementById("pollList");
+    if (!sec || !box) return;
+
+    var POLLS = [];
+    var MINE = {};
+    var busy = false;
+    var loaded = false;
+
+    function devId() {
+      try {
+        var v = localStorage.getItem(DEV_KEY);
+        if (!v) {
+          v = "d" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem(DEV_KEY, v);
+        }
+        return v;
+      } catch (e) { return ""; }
+    }
+
+    function el(tag, cls, txt) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (txt != null) n.textContent = txt;
+      return n;
+    }
+
+    function pct(n, total) {
+      if (!total) return 0;
+      return Math.round((n / total) * 100);
+    }
+
+    function buildCard(poll) {
+      var card = el("article", "poll-card");
+      card.setAttribute("data-poll", String(poll.id));
+      card.appendChild(el("h3", "poll-q", poll.question));
+      if (poll.note) card.appendChild(el("p", "poll-note", poll.note));
+
+      var mine = MINE[poll.id];
+      var voted = mine !== undefined && mine !== null;
+      var open = poll.status === "open";
+      var showResults = voted || !open;
+
+      if (!showResults) {
+        var opts = el("div", "poll-opts");
+        (poll.options || []).forEach(function (label, i) {
+          var b = el("button", "poll-opt");
+          b.type = "button";
+          b.appendChild(el("span", "p-dot"));
+          b.appendChild(el("span", "p-name", label));
+          b.addEventListener("click", function () { vote(poll, i, card); });
+          opts.appendChild(b);
+        });
+        card.appendChild(opts);
+      } else {
+        var res = el("div", "poll-res");
+        var total = Number(poll.total) || 0;
+        (poll.options || []).forEach(function (label, i) {
+          var n = (poll.counts && Number(poll.counts[i])) || 0;
+          var row = el("div", "p-res" + (voted && Number(mine) === i ? " mine" : ""));
+          var bar = el("div", "p-bar");
+          var inner = el("div", "p-row");
+          var name = el("span", "p-name");
+          name.appendChild(el("span", null, label));
+          if (voted && Number(mine) === i) {
+            var tick = el("span", "p-tick");
+            tick.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
+            name.appendChild(tick);
+          }
+          inner.appendChild(name);
+          inner.appendChild(el("span", "p-pct", pct(n, total) + "%"));
+          row.appendChild(bar);
+          row.appendChild(inner);
+          res.appendChild(row);
+          requestAnimationFrame(function () { bar.style.width = pct(n, total) + "%"; });
+        });
+        card.appendChild(res);
+
+        var foot = el("div", "poll-foot");
+        foot.appendChild(el("span", null, (total ? total.toLocaleString("ar-EG") : "٠") + " مصوّت"));
+        if (!open) foot.appendChild(el("span", "poll-pill closed", "التصويت مقفول"));
+        else if (voted) foot.appendChild(el("span", "poll-pill mine", "صوّتت"));
+        card.appendChild(foot);
+      }
+      return card;
+    }
+
+    function paint() {
+      box.innerHTML = "";
+      if (!POLLS.length) { sec.hidden = true; return; }
+      var frag = document.createDocumentFragment();
+      POLLS.forEach(function (p) { frag.appendChild(buildCard(p)); });
+      box.appendChild(frag);
+      sec.hidden = false;
+    }
+
+    function vote(poll, idx, card) {
+      if (busy) return;
+      busy = true;
+      var old = card.querySelector(".poll-msg");
+      if (old) old.remove();
+      var btns = card.querySelectorAll(".poll-opt");
+      for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+
+      fetch(API + "/api/p/borg/poll/vote", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: poll.id, choice: idx, dev: devId() })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        busy = false;
+        if (d && d.poll) {
+          for (var k = 0; k < POLLS.length; k++) {
+            if (POLLS[k].id === poll.id) {
+              POLLS[k].counts = d.poll.counts;
+              POLLS[k].total = d.poll.total;
+              POLLS[k].status = d.poll.status;
+            }
+          }
+          MINE[poll.id] = idx;
+          paint();
+          return;
+        }
+        if (d && (d.error === "voted" || d.error === "closed")) { load(true); return; }
+        var b2 = card.querySelectorAll(".poll-opt");
+        for (var j = 0; j < b2.length; j++) b2[j].disabled = false;
+        card.appendChild(el("p", "poll-msg", (d && d.message) || "مقدرناش نسجّل صوتك، جرّب تاني."));
+      }).catch(function () {
+        busy = false;
+        var b3 = card.querySelectorAll(".poll-opt");
+        for (var j = 0; j < b3.length; j++) b3[j].disabled = false;
+        card.appendChild(el("p", "poll-msg", "مفيش اتصال، جرّب تاني."));
+      });
+    }
+
+    function load(force) {
+      if (loaded && !force) return;
+      if (!window.fetch) return;
+      fetch(API + "/api/p/borg/polls?dev=" + encodeURIComponent(devId()) + "&t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return;
+          loaded = true;
+          POLLS = Array.isArray(d.polls) ? d.polls : [];
+          MINE = d.mine || {};
+          paint();
+        })
+        .catch(function () { });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { load(); });
+    else load();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(true); });
+  })();
+  </script>
+
   <section id="courses" class="section" aria-labelledby="coursesTitle">
     <div class="container">
       <header class="section-header reveal">
